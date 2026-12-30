@@ -23,7 +23,7 @@ def chk(cond, msg):
         fails.append(msg)
 
 
-chk(hc.VERSION == "3.2", "VERSION 应为 3.2，实际 %r" % hc.VERSION)
+chk(hc.VERSION == "3.3", "VERSION 应为 3.3，实际 %r" % hc.VERSION)
 chk(len(hc.GPU) == 119, "显卡应为 119 条，实际 %d" % len(hc.GPU))
 chk(len(hc.SOURCES) == 10, "来源应为 10 条，实际 %d" % len(hc.SOURCES))
 chk(hc.TIERS["gpu"] == [0, 4000, 9000, 15000, 21000, 30000, 36000],
@@ -50,10 +50,17 @@ chk(hc.tier_of("gpu", 49846) == "旗舰", "5090 应为旗舰")
 chk(hc.tier_of("gpu", 7631) == "入门", "RTX 2060 应为入门")
 chk(hc.tier_of("gpu", 5058) == "入门", "GTX 980 Ti 应为入门")
 
+# 待定行：分数必须为 0，且备注写明理由
+pend = [r for r in hc.GPU if r[8] == "待定"]
+chk(len(pend) >= 20, "待定行数量异常：%d" % len(pend))
+chk(all(r[2] == 0 for r in pend), "待定行分数必须为 0")
+chk(all("待定" in r[9] for r in pend), "待定行备注必须写明理由")
+chk(all(r[2] > 0 for r in hc.GPU if r[8] != "待定"), "非待定行分数必须为正")
+
 # 全表不许有负分、重复型号
 names = [r[0] for r in hc.GPU]
 chk(len(names) == len(set(names)), "显卡型号有重名")
-chk(all(r[2] > 0 for r in hc.GPU), "显卡分必须为正")
+chk(all(r[2] >= 0 for r in hc.GPU), "显卡分不许为负")
 
 if fails:
     print("自检未通过（%d 项）：" % len(fails))

@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
-"""硬件性能对照表 · 桌面版  v3.2
+"""硬件性能对照表 · 桌面版  v3.3
 
+v3.3（2026-12-30）：显卡分全部只留可验证值——能查到 3DMark Time Spy 原始分的按原始值录入（桌面 55 行 chiptier、
+  Intel 10 行与 980 Ti/970/1080 Ti/GT 1030 等 NotebookCheck、笔记本 20 余行 NotebookCheck 均值），查不到的 30 行
+  一律标「待定」并把分数留空（显示 待定 N/A），不再做任何折算。
 v3.2（2026-12-30）：显卡分全面换实测——桌面 NVIDIA/AMD 55 行改用 chiptier 桌面天梯榜（3DMark Time Spy 显卡分）
   原始值，GTX 980 Ti 用 NotebookCheck 实测 5,058；废弃 v3.0 起的 ×0.76 统一系数（它把 RTX 2060 压到 5,780，
   反而让 GTX 980 Ti 排到 2060 前面）；笔记本行按同口径还原并标注折算；显卡分档阈值随之重设。
@@ -29,7 +32,7 @@ from tkinter import ttk
 import tkinter.font as tkfont
 
 APP = "硬件性能对照表"
-VERSION = "3.2"
+VERSION = "3.3"
 
 BG = "#eef1f5"
 CARD = "#ffffff"
@@ -69,6 +72,7 @@ TAG_COLOR = {
     "魔改": "#8a5cd6",
     "早年": "#7b8698",
     "核显": "#7b8698",
+    "待定": "#9aa4b2",
 }
 
 AI_KIND_COLOR = {
@@ -106,7 +110,7 @@ GPU = [
     ("RTX 4070 Super", "台式", 21452, 12, 504, 220, 2024, "NVIDIA", "", ""),
     ("RTX 3090", "台式", 20277, 24, 936, 350, 2020, "NVIDIA", "", ""),
     ("RTX 5070", "台式", 22387, 12, 672, 250, 2025, "NVIDIA", "", ""),
-    ("RTX 5090 笔记本", "笔记本", 25605, 24, 896, 175, 2025, "NVIDIA", "", ""),
+    ("RTX 5090 笔记本", "笔记本", 23952, 24, 896, 175, 2025, "NVIDIA", "", "3DMark Time Spy Graphics 均值 23952（NotebookCheck 实测库）。"),
     ("RX 9070 GRE", "台式", 22357, 12, 432, 220, 2025, "AMD", "", "6idc 排序与本站相反（RX 9070 GRE 22,714.0 / RX 7900 XT 29,023.0），以 Time Spy 为准"),
     ("RX 7900 XT", "台式", 27981, 20, 800, 300, 2022, "AMD", "", "6idc 排序与本站相反（RX 9070 GRE 22,714.0 / RX 7900 XT 29,023.0），以 Time Spy 为准"),
     ("RX 6950 XT", "台式", 22358, 16, 576, 335, 2022, "AMD", "", ""),
@@ -115,99 +119,99 @@ GPU = [
     ("RTX 3080 20G 魔改", "台式", 16340, 10, 760, 320, 2020, "NVIDIA", "魔改", "非公版魔改卡（20GB 显存），按同核心公版水平估值"),
     ("RX 6900 XT", "台式", 18528, 16, 512, 300, 2020, "AMD", "", ""),
     ("RX 7900 GRE", "台式", 21335, 16, 576, 260, 2024, "AMD", "", ""),
-    ("RTX 4090 笔记本", "笔记本", 20500, 16, 576, 120, 2023, "NVIDIA", "", ""),
-    ("RTX 5080 笔记本", "笔记本", 19500, 16, 896, 130, 2025, "NVIDIA", "", ""),
+    ("RTX 4090 笔记本", "笔记本", 20950, 16, 576, 120, 2023, "NVIDIA", "", "3DMark Time Spy Graphics 均值 20950（NotebookCheck 实测库）。"),
+    ("RTX 5080 笔记本", "笔记本", 20727, 16, 896, 130, 2025, "NVIDIA", "", "3DMark Time Spy Graphics 均值 20727（NotebookCheck 实测库）。"),
     ("RX 6800 XT", "台式", 17424, 16, 512, 300, 2020, "AMD", "", ""),
     ("RTX 5060 Ti 16G", "台式", 16253, 16, 448, 180, 2025, "NVIDIA", "", ""),
     ("RX 7800 XT", "台式", 20216, 16, 621, 263, 2023, "AMD", "", ""),
     ("RTX 5060 Ti 8G", "台式", 16146, 8, 448, 180, 2025, "NVIDIA", "", ""),
-    ("RTX 5070 Ti 笔记本", "笔记本", 18500, 12, 672, 115, 2025, "NVIDIA", "", ""),
-    ("RTX 4080 笔记本", "笔记本", 17500, 12, 432, 110, 2023, "NVIDIA", "", ""),
+    ("RTX 5070 Ti 笔记本", "笔记本", 16656, 12, 672, 115, 2025, "NVIDIA", "", "3DMark Time Spy Graphics 均值 16656（NotebookCheck 实测库）。"),
+    ("RTX 4080 笔记本", "笔记本", 17764, 12, 432, 110, 2023, "NVIDIA", "", "3DMark Time Spy Graphics 均值 17764（NotebookCheck 实测库）。"),
     ("RX 6800", "台式", 14893, 16, 512, 250, 2020, "AMD", "", ""),
     ("RTX 3070", "台式", 13789, 8, 448, 220, 2020, "NVIDIA", "", ""),
     ("RTX 4060 Ti 8G", "台式", 13595, 8, 288, 160, 2023, "NVIDIA", "", ""),
     ("RTX 5060", "台式", 13853, 8, 448, 145, 2025, "NVIDIA", "", ""),
     ("RX 7700 XT", "台式", 17081, 12, 432, 245, 2023, "AMD", "", ""),
     ("RX 9060 XT 16G", "台式", 16213, 16, 322, 160, 2025, "AMD", "", ""),
-    ("RTX 5070 笔记本", "笔记本", 15500, 12, 672, 100, 2025, "NVIDIA", "", ""),
+    ("RTX 5070 笔记本", "笔记本", 13283, 12, 672, 100, 2025, "NVIDIA", "", "3DMark Time Spy Graphics 均值 13283（NotebookCheck 实测库）。"),
     ("RTX 3060 Ti", "台式", 11751, 8, 448, 200, 2020, "NVIDIA", "", ""),
     ("RX 6750 XT", "台式", 13541, 12, 432, 250, 2022, "AMD", "", ""),
-    ("RTX 4070 笔记本", "笔记本", 14000, 8, 256, 115, 2023, "NVIDIA", "", ""),
-    ("RX 9060", "台式", 10640, 8, 322, 150, 2025, "AMD", "折算", ""),
+    ("RTX 4070 笔记本", "笔记本", 11609, 8, 256, 115, 2023, "NVIDIA", "", "3DMark Time Spy Graphics 均值 11609（NotebookCheck 实测库）。"),
+    ("RX 9060", "台式", 0, 8, 322, 150, 2025, "AMD", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("RTX 4060", "台式", 10644, 8, 288, 115, 2023, "NVIDIA", "", ""),
     ("RX 6700 XT", "台式", 11897, 12, 384, 230, 2021, "AMD", "", ""),
     ("RTX 5050", "台式", 10247, 8, 320, 130, 2025, "NVIDIA", "", ""),
-    ("RTX 5060 笔记本", "笔记本", 13000, 8, 448, 130, 2025, "NVIDIA", "", ""),
-    ("RTX 3070 笔记本", "笔记本", 12500, 8, 448, 115, 2021, "NVIDIA", "", ""),
+    ("RTX 5060 笔记本", "笔记本", 11674, 8, 448, 130, 2025, "NVIDIA", "", "3DMark Time Spy Graphics 均值 11674（NotebookCheck 实测库）。"),
+    ("RTX 3070 笔记本", "笔记本", 0, 8, 448, 115, 2021, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("RX 6650 XT", "台式", 9973, 8, 280, 176, 2022, "AMD", "", ""),
-    ("GTX 1080 Ti", "台式", 10034, 11, 968, 250, 2017, "NVIDIA", "老卡", "Pascal 长寿命卡，二手中坚"),
-    ("RTX 4060 笔记本 140W", "笔记本", 11500, 8, 256, 115, 2023, "NVIDIA", "", ""),
+    ("GTX 1080 Ti", "台式", 9372, 11, 968, 250, 2017, "NVIDIA", "", "3DMark Time Spy Graphics 均值 9372（NotebookCheck 实测库）。"),
+    ("RTX 4060 笔记本 140W", "笔记本", 9943, 8, 256, 115, 2023, "NVIDIA", "", "3DMark Time Spy Graphics 均值 9943（NotebookCheck 实测库）。"),
     ("RX 5700 XT", "台式", 8850, 8, 448, 225, 2019, "AMD", "老卡", "RDNA1，驱动后期才稳定"),
     ("RTX 3060 12G", "台式", 8972, 12, 360, 170, 2021, "NVIDIA", "", ""),
     ("RX 7600", "台式", 10923, 8, 288, 165, 2023, "AMD", "", ""),
     ("RTX 2060", "台式", 7631, 6, 336, 160, 2019, "NVIDIA", "", ""),
-    ("RX 6600", "台式", 7600, 8, 224, 132, 2021, "AMD", "折算", ""),
+    ("RX 6600", "台式", 8003, 8, 224, 132, 2021, "AMD", "", "3DMark Time Spy Graphics 均值 8003（NotebookCheck 实测库）。"),
     ("Arc B580", "台式", 14650, 12, 456, 190, 2025, "Intel", "", "NotebookCheck 实测 14,650（Time Spy Graphics）"),
     ("RTX 3050 8G", "台式", 6367, 8, 224, 130, 2022, "NVIDIA", "", ""),
-    ("RTX 3060 笔记本 130W", "笔记本", 9605, 6, 288, 80, 2021, "NVIDIA", "", ""),
-    ("RTX 5050 笔记本", "笔记本", 9500, 8, 448, 95, 2025, "NVIDIA", "", ""),
+    ("RTX 3060 笔记本 130W", "笔记本", 8057, 6, 288, 80, 2021, "NVIDIA", "", "3DMark Time Spy Graphics 均值 8057（NotebookCheck 实测库）。"),
+    ("RTX 5050 笔记本", "笔记本", 0, 8, 448, 95, 2025, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("GTX 1080", "台式", 7485, 8, 640, 180, 2016, "NVIDIA", "老卡", ""),
     ("GTX 1660 Super", "台式", 6053, 6, 336, 125, 2019, "NVIDIA", "", ""),
     ("Arc B570", "台式", 12627, 10, 380, 150, 2025, "Intel", "", "NotebookCheck 实测 12,627（Time Spy Graphics）"),
-    ("RX Vega 64", "台式", 6760, 8, 968, 295, 2017, "AMD", "老卡·折算", "HBM2，功耗高"),
-    ("RTX 2060 笔记本", "笔记本", 8303, 6, 336, 115, 2019, "NVIDIA", "", ""),
+    ("RX Vega 64", "台式", 7044, 8, 968, 295, 2017, "AMD", "", "3DMark Time Spy Graphics 均值 7044（NotebookCheck 实测库）。"),
+    ("RTX 2060 笔记本", "笔记本", 6206, 6, 336, 115, 2019, "NVIDIA", "", "3DMark Time Spy Graphics 均值 6206（NotebookCheck 实测库）。"),
     ("Arc A770 16G", "台式", 13850, 16, 512, 225, 2022, "Intel", "", "NotebookCheck 均值 13,849（13,779–13,953，n=3）"),
     ("GTX 1070", "台式", 6383, 8, 256, 150, 2016, "NVIDIA", "老卡", "矿卡重灾区，二手注意"),
-    ("GTX 980 Ti", "台式", 5058, 6, 337, 250, 2015, "NVIDIA", "老卡", ""),
-    ("RX Vega 56", "台式", 6000, 8, 819, 210, 2017, "AMD", "老卡·折算", "HBM2，功耗高"),
+    ("GTX 980 Ti", "台式", 5058, 6, 337, 250, 2015, "NVIDIA", "", "3DMark Time Spy Graphics 均值 5058（NotebookCheck 实测库）。"),
+    ("RX Vega 56", "台式", 0, 8, 819, 210, 2017, "AMD", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("GTX 1660", "台式", 5449, 6, 192, 120, 2019, "NVIDIA", "", ""),
-    ("GTX 1660 Ti 笔记本", "笔记本", 7605, 6, 288, 80, 2019, "NVIDIA", "", ""),
+    ("GTX 1660 Ti 笔记本", "笔记本", 5653, 6, 288, 80, 2019, "NVIDIA", "", "3DMark Time Spy Graphics 均值 5653（NotebookCheck 实测库）。"),
     ("Arc A750", "台式", 12476, 8, 512, 225, 2022, "Intel", "", "NotebookCheck 实测 12,476（Time Spy Graphics）"),
-    ("RTX 3050 笔记本 95W", "笔记本", 7395, 4, 176, 65, 2021, "NVIDIA", "", ""),
-    ("核显 Radeon 8060S（Strix Halo）", "笔记本", 6500, 0, 0, 55, 2025, "AMD", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
+    ("RTX 3050 笔记本 95W", "笔记本", 0, 4, 176, 65, 2021, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("核显 Radeon 8060S（Strix Halo）", "笔记本", 10970, 0, 0, 55, 2025, "AMD", "", "3DMark Time Spy Graphics 均值 10970（NotebookCheck 实测库）。"),
     ("Arc A580", "台式", 10656, 8, 512, 175, 2023, "Intel", "", "NotebookCheck 实测 10,656（Time Spy Graphics）"),
-    ("GTX 980", "台式", 4940, 4, 224, 165, 2014, "NVIDIA", "老卡·折算", ""),
+    ("GTX 980", "台式", 0, 4, 224, 165, 2014, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("GTX 1650", "台式", 3699, 4, 51, 75, 2019, "NVIDIA", "", "6idc 排序与本站相反（GTX 1650 7,875.0 / R9 390 8,874.0），以 Time Spy 为准"),
-    ("R9 390", "台式", 4410, 8, 320, 275, 2015, "AMD", "老卡·折算", "6idc 排序与本站相反（GTX 1650 7,875.0 / R9 390 8,874.0），以 Time Spy 为准"),
+    ("R9 390", "台式", 0, 8, 320, 275, 2015, "AMD", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("GTX 1060 6G", "台式", 4183, 6, 192, 120, 2016, "NVIDIA", "", ""),
     ("RX 580 8G", "台式", 4480, 8, 256, 185, 2017, "AMD", "老卡", "矿卡极多，二手价低"),
-    ("GTX 1650 笔记本", "笔记本", 5500, 4, 1024, 50, 2019, "NVIDIA", "", ""),
-    ("GTX 970", "台式", 4180, 4, 224, 148, 2014, "NVIDIA", "老卡·折算", "4GB 显存门事件型号；至今仍是二手主力"),
-    ("R9 290X", "台式", 4100, 4, 320, 250, 2013, "AMD", "老卡·折算", "发热大户，二手需看风扇"),
-    ("RX 480 8G", "台式", 4100, 8, 256, 150, 2016, "AMD", "老卡·折算", "矿卡极多"),
+    ("GTX 1650 笔记本", "笔记本", 3430, 4, 1024, 50, 2019, "NVIDIA", "", "3DMark Time Spy Graphics 均值 3430（NotebookCheck 实测库）。"),
+    ("GTX 970", "台式", 3544, 4, 224, 148, 2014, "NVIDIA", "", "3DMark Time Spy Graphics 均值 3544（NotebookCheck 实测库）。"),
+    ("R9 290X", "台式", 4003, 4, 320, 250, 2013, "AMD", "", "3DMark Time Spy Graphics 均值 4003（NotebookCheck 实测库）。"),
+    ("RX 480 8G", "台式", 0, 8, 256, 150, 2016, "AMD", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("GTX 1060 3G", "台式", 4183, 3, 192, 120, 2016, "NVIDIA", "", ""),
-    ("GTX 1060 6G 笔记本", "笔记本", 5000, 6, 192, 80, 2017, "NVIDIA", "", ""),
-    ("GTX 780 Ti", "台式", 3720, 3, 336, 250, 2013, "NVIDIA", "老卡·折算", ""),
+    ("GTX 1060 6G 笔记本", "笔记本", 3601, 6, 192, 80, 2017, "NVIDIA", "", "3DMark Time Spy Graphics 均值 3601（NotebookCheck 实测库）。"),
+    ("GTX 780 Ti", "台式", 0, 3, 336, 250, 2013, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("GTX 1050 Ti 4G", "台式", 2330, 4, 112, 75, 2016, "NVIDIA", "", ""),
-    ("GTX 1060 3G 笔记本", "笔记本", 4605, 6, 192, 80, 2017, "NVIDIA", "", ""),
+    ("GTX 1060 3G 笔记本", "笔记本", 0, 6, 192, 80, 2017, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("Arc A380", "台式", 3915, 6, 186, 75, 2022, "Intel", "", "NotebookCheck 实测 3,915（Sparkle A380 Elf）"),
-    ("GTX 780", "台式", 3420, 6, 288, 250, 2013, "NVIDIA", "老卡·折算", ""),
-    ("核显 Radeon 890M", "笔记本", 4000, 0, 0, 15, 2024, "AMD", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
-    ("GTX 770", "台式", 2960, 4, 224, 230, 2013, "NVIDIA", "老卡·折算", ""),
-    ("GTX 1050 Ti 笔记本", "笔记本", 3803, 4, 112, 75, 2017, "NVIDIA", "", ""),
+    ("GTX 780", "台式", 0, 6, 288, 250, 2013, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("核显 Radeon 890M", "笔记本", 3265, 0, 0, 15, 2024, "AMD", "", "3DMark Time Spy Graphics 均值 3265（NotebookCheck 实测库）。"),
+    ("GTX 770", "台式", 0, 4, 224, 230, 2013, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("GTX 1050 Ti 笔记本", "笔记本", 0, 4, 112, 75, 2017, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("GTX 1050 2G", "台式", 1820, 2, 112, 75, 2016, "NVIDIA", "", ""),
-    ("R9 280X", "台式", 2660, 3, 288, 250, 2013, "AMD", "老卡·折算", "7970 换皮"),
-    ("HD 7970 GHz", "台式", 2580, 3, 288, 250, 2012, "AMD", "老卡·折算", "GCN 一代，样本少，折算值"),
+    ("R9 280X", "台式", 2210, 3, 288, 250, 2013, "AMD", "", "3DMark Time Spy Graphics 中位数 2210（NotebookCheck 实测库，样本少）。"),
+    ("HD 7970 GHz", "台式", 0, 3, 288, 250, 2012, "AMD", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("核显 Arc 140V", "笔记本", 3990, 0, 0, 37, 2024, "Intel", "核显", "NotebookCheck 均值 3,992（28W 设定）；分数随内存频率与通道数浮动"),
-    ("GTX 960 4G", "台式", 2510, 4, 112, 120, 2015, "NVIDIA", "老卡·折算", "老卡，驱动已停更"),
-    ("GTX 760", "台式", 2510, 4, 192, 170, 2013, "NVIDIA", "老卡·折算", "二手常见入门卡"),
-    ("GTX 1050 笔记本", "笔记本", 3105, 4, 112, 75, 2017, "NVIDIA", "", ""),
-    ("核显 Radeon 780M", "笔记本", 3000, 0, 0, 15, 2023, "AMD", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
-    ("GTX 680", "台式", 2280, 4, 192, 195, 2012, "NVIDIA", "老卡·折算", "Kepler 旗舰；驱动已停更，取稳定期社区均值"),
-    ("GTX 580", "台式", 2130, 3, 770, 244, 2010, "NVIDIA", "老卡·折算", "Fermi 不支持 DX12，Time Spy 测不了；此数为按规格折算的估算值"),
+    ("GTX 960 4G", "台式", 0, 4, 112, 120, 2015, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("GTX 760", "台式", 0, 4, 192, 170, 2013, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("GTX 1050 笔记本", "笔记本", 1672, 4, 112, 75, 2017, "NVIDIA", "", "3DMark Time Spy Graphics 均值 1672（NotebookCheck 实测库）。"),
+    ("核显 Radeon 780M", "笔记本", 2659, 0, 0, 15, 2023, "AMD", "", "3DMark Time Spy Graphics 均值 2659（NotebookCheck 实测库）。"),
+    ("GTX 680", "台式", 2068, 4, 192, 195, 2012, "NVIDIA", "", "3DMark Time Spy Graphics 中位数 2068（NotebookCheck 实测库，样本少）。"),
+    ("GTX 580", "台式", 0, 3, 770, 244, 2010, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
     ("核显 Arc 130V", "笔记本", 2666, 0, 0, 37, 2024, "Intel", "核显", "NotebookCheck 均值 2,666（2,413–2,877，n=4）"),
-    ("GTX 950", "台式", 1980, 2, 106, 90, 2015, "NVIDIA", "老卡·折算", "老卡，驱动已停更"),
-    ("GTX 670", "台式", 1980, 4, 192, 170, 2012, "NVIDIA", "老卡·折算", "样本少，按 680 同架构折算"),
-    ("GTX 660 Ti", "台式", 1820, 3, 144, 150, 2012, "NVIDIA", "老卡·折算", "样本少，折算值"),
-    ("GTX 570", "台式", 1820, 2, 608, 219, 2010, "NVIDIA", "老卡·折算", "同上，折算估算值"),
-    ("核显 Radeon 760M", "笔记本", 2303, 0, 0, 15, 2023, "AMD", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
-    ("HD 6970", "台式", 1670, 2, 176, 250, 2010, "AMD", "老卡·折算", "同上，折算估算值；6idc 排序与本站相反（HD 6970 2,832.0 / GTX 750 Ti 3,904.0），以 Time Spy 为准"),
-    ("GTX 750 Ti", "台式", 1600, 4, 86, 60, 2014, "NVIDIA", "老卡·折算", "老卡，驱动已停更；6idc 排序与本站相反（HD 6970 2,832.0 / GTX 750 Ti 3,904.0），以 Time Spy 为准"),
-    ("GTX 960M", "笔记本", 2105, 4, 80, 75, 2015, "NVIDIA", "老卡", "老卡，驱动已停更"),
-    ("GTX 950M", "笔记本", 1895, 2, 32, 75, 2015, "NVIDIA", "老卡", "老卡，驱动已停更"),
-    ("MX150 25W", "笔记本", 1895, 2, 48, 25, 2017, "NVIDIA", "", ""),
-    ("GT 1030", "台式", 1140, 2, 40, 30, 2017, "NVIDIA", "折算", ""),
-    ("GT 940MX GDDR5", "笔记本", 1500, 1, 40, 23, 2016, "NVIDIA", "", ""),
+    ("GTX 950", "台式", 0, 2, 106, 90, 2015, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("GTX 670", "台式", 0, 4, 192, 170, 2012, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("GTX 660 Ti", "台式", 0, 3, 144, 150, 2012, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("GTX 570", "台式", 0, 2, 608, 219, 2010, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("核显 Radeon 760M", "笔记本", 0, 0, 0, 15, 2023, "AMD", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("HD 6970", "台式", 0, 2, 176, 250, 2010, "AMD", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("GTX 750 Ti", "台式", 0, 4, 86, 60, 2014, "NVIDIA", "待定", "待定：公开源查不到该型 3DMark Time Spy 原始分（NotebookCheck 该卡页无 Time Spy 区块、天梯榜未收录），按不自己折算的原则留空，找到实测再补。"),
+    ("GTX 960M", "笔记本", 1148, 4, 80, 75, 2015, "NVIDIA", "", "3DMark Time Spy Graphics 均值 1148（NotebookCheck 实测库）。"),
+    ("GTX 950M", "笔记本", 971, 2, 32, 75, 2015, "NVIDIA", "", "3DMark Time Spy Graphics 中位数 971（NotebookCheck 实测库，样本少）。"),
+    ("MX150 25W", "笔记本", 995, 2, 48, 25, 2017, "NVIDIA", "", "3DMark Time Spy Graphics 均值 995（NotebookCheck 实测库）。"),
+    ("GT 1030", "台式", 1091, 2, 40, 30, 2017, "NVIDIA", "", "3DMark Time Spy Graphics 均值 1091（NotebookCheck 实测库）。"),
+    ("GT 940MX GDDR5", "笔记本", 577, 1, 40, 23, 2016, "NVIDIA", "", "3DMark Time Spy Graphics 均值 577（NotebookCheck 实测库）。"),
     ("核显 Iris Xe 96EU", "笔记本", 1561, 0, 0, 28, 2020, "Intel", "核显", "NotebookCheck 数据库均值 1,561（n=218）"),
     ("核显 UHD 620", "笔记本", 389, 0, 0, 15, 2017, "Intel", "核显", "NotebookCheck 均值 389（299–797，n=88）"),
 ]
@@ -793,7 +797,7 @@ class App(tk.Tk):
             return
 
         mi = self.main_idx()
-        max_score = max(r[mi] for r in self.data())
+        max_score = max([r[mi] for r in self.data() if r[mi] > 0] or [1])
         x = self._cols(w)
         bold9 = ("Microsoft YaHei UI", 9, "bold")
         small9 = ("Microsoft YaHei UI", 9)
@@ -834,17 +838,19 @@ class App(tk.Tk):
                 c.create_text(x["x_tag"] + tw / 2, mid, text=tag, fill="#ffffff",
                               font=("Microsoft YaHei UI", 8, "bold"))
 
-            bw = max(3, int(x["bar_area"] * r[mi] / max_score))
+            bw = 0 if r[mi] <= 0 else max(3, int(x["bar_area"] * r[mi] / max_score))
             c.create_rectangle(x["x_bar"], mid - 4, x["x_bar"] + x["bar_area"], mid + 4,
                                fill=BAR_TRACK, outline="")
-            c.create_rectangle(x["x_bar"], mid - 4, x["x_bar"] + bw, mid + 4,
-                               fill="#2f8ff0" if brand == "Intel" else BRAND.get(brand, DT),
-                               outline="")
+            if bw:
+                c.create_rectangle(x["x_bar"], mid - 4, x["x_bar"] + bw, mid + 4,
+                                   fill="#2f8ff0" if brand == "Intel" else BRAND.get(brand, DT),
+                                   outline="")
 
             if self.tab == "gpu":
                 score, vram, bwv, tdp = r[2], r[3], r[4], r[5]
-                c.create_text(x["x_score"], mid, text="%d" % score, anchor="e",
-                              fill=SUB, font=bold9)
+                c.create_text(x["x_score"], mid,
+                              text=("%d" % score) if score > 0 else "待定 N/A",
+                              anchor="e", fill=SUB if score > 0 else MUT, font=bold9)
                 c.create_text(x["x_vram"], mid, text=("%gG" % vram) if vram else "共享",
                               anchor="e", fill=SUB, font=small9)
                 c.create_text(x["x_bw"], mid, text=("%d" % bwv) if bwv else "—",
@@ -865,7 +871,7 @@ class App(tk.Tk):
                 c.create_text(x["x_tdp"], mid, text=("%dW" % tdp) if tdp else "—",
                               anchor="e", fill=MUT, font=small9)
 
-            t = tier_of(self.tab, r[mi])
+            t = tier_of(self.tab, r[mi]) if r[mi] > 0 else "待定"
             c.create_rectangle(x["x_tier"], mid - 9, x["x_tier"] + 56, mid + 9,
                                fill=TIER_COLOR.get(t, "#8892a0"), outline="")
             c.create_text(x["x_tier"] + 28, mid, text=t, fill="#ffffff",

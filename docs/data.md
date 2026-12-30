@@ -125,6 +125,16 @@ v3.2 的处理：**废掉统一系数，桌面 NVIDIA/AMD 55 行直接写 3DMark
 
 已知残留问题：`RX 6600`、`RX 9060`（非 XT）、`RTX 3080 20G 魔改`、Vega / R9 / 老 GTX 系仍是量级值，等有公开实测再逐行替换。
 
+### v3.3：显卡列改为「实测 / 待定」二分
+
+原则：**一行要么有公开原始分，要么待定，不做折算。**
+
+- 实测来源：桌面 NVIDIA/AMD 55 行取 chiptier 的 3DMark TimeSpy 显卡分；Intel 10 行与 GTX 980 Ti、GTX 970、GTX 1080 Ti、GT 1030、R9 290X、RX Vega 64、GTX 680、R9 280X 取 NotebookCheck 的 `3DMark Time Spy Graphics`（该站给 min/moyenne/médian/maximum 与样本数）；笔记本 20 余行取同一区块的 moyenne 均值。
+- 笔记本实测值与样本数（节选）：RTX 5090 笔记本 23,952（19,216–26,212）｜RTX 4080 笔记本 17,764（13,282–19,663）｜RTX 4060 笔记本 9,943（n=56）｜RTX 3060 笔记本 8,057（n=49）｜RTX 2060 笔记本 6,206（n=41）｜GTX 1060 笔记本 3,601（n=20）｜核显 8060S 10,970（n=15）｜核显 780M 2,659（n=81）。
+- 待定 27 行：这些卡的 NotebookCheck 页面只有综合 `Performance Rating`（3DMark 11 + Fire Strike + Time Spy 混合分），没有单列 Time Spy Graphics；chiptier 也没有收录。按不自己折算的原则，分数留 0、标签「待定」、备注写「公开源查不到该型 3DMark Time Spy 原始分……找到实测后补」。
+- 程序表现：待定行不画条形、跑分列显示 `待定 N/A`、档位显示 `待定`，按分数排序时沉底。
+- 残留口径差异：桌面用「单一机型实测值」，笔记本用「同型号多机型均值」，两者都来自 NotebookCheck/chiptier 原始数据，但桌面与笔记本之间的对比精度略低于同平台内部对比。
+
 ### 为什么显卡仍用 Time Spy 而不是 Steel Nomad
 
 Steel Nomad 只能覆盖 2016 年之后的 DX12 卡（本表 119 款里 58 款有值），用它会让 GTX 500/600 系、HD 6000 系这些老卡整批没有分数。Time Spy 覆盖全表、卡龄跨度 15 年，保持「一条尺子量到底」；Steel Nomad 只用于交叉核对排序。

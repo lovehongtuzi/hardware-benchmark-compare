@@ -11,7 +11,13 @@ void main() {
     expect(kGpu.map((e) => e.name).toSet().length, kGpu.length);
     expect(kCpu.map((e) => e.name).toSet().length, kCpu.length);
     for (final h in kGpu) {
-      expect(h.score, greaterThan(0));
+      // 待定行（公开源查不到 Time Spy 原始分）允许分数为 0
+      expect(h.score, greaterThanOrEqualTo(0));
+      if (h.tag != '待定') expect(h.score, greaterThan(0));
+      if (h.tag == '待定') {
+        expect(h.score, 0);
+        expect(h.note.contains('待定'), isTrue);
+      }
       expect(h.tdp, greaterThan(0));
       expect(h.year, inInclusiveRange(2000, 2026));
       expect(['NVIDIA', 'AMD', 'Intel', '华为'], contains(h.brand));

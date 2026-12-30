@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import sync_data  # noqa: E402  复用同一套读取与字段校验逻辑
 
-TAGS = {"", "核显", "老卡", "老卡·折算", "折算", "魔改", "中国特供", "早年", "常用至强"}
+TAGS = {"", "核显", "老卡", "老卡·折算", "折算", "待定", "魔改", "中国特供", "早年", "常用至强"}
 AI_KINDS = {"数据中心", "工作站", "特供", "消费卡"}
 
 
@@ -28,8 +28,8 @@ def main():
         fails.append("gpu: 型号重名 %s" % sorted({n for n in names if names.count(n) > 1}))
     for r in gpu:
         name, plat, score, vram, bw, tdp, year, brand, tag, note = r
-        if score <= 0:
-            fails.append("gpu/%s: 3DMark 分必须为正" % name)
+        if score < 0 or (score == 0 and tag != "待定"):
+            fails.append("gpu/%s: 3DMark 分必须为正（待定行除外）" % name)
         if not (2000 <= year <= 2026):
             fails.append("gpu/%s: 年份 %r 超范围" % (name, year))
         if tdp <= 0:
