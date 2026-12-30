@@ -459,14 +459,14 @@ class App(tk.Tk):
                                  padx=22, pady=7, cursor="hand2",
                                  command=lambda: self.switch_tab("cpu"))
         self.btn_cpu.pack(side="left")
-        self.btn_src = tk.Button(tabs, text="数据来源", font=self.f_txt, bd=0, relief="flat",
-                                 padx=22, pady=7, cursor="hand2",
-                                 command=lambda: self.switch_tab("src"))
-        self.btn_src.pack(side="left")
         self.btn_ai = tk.Button(tabs, text="AI 算力卡", font=self.f_txt, bd=0, relief="flat",
                                 padx=22, pady=7, cursor="hand2",
                                 command=lambda: self.switch_tab("ai"))
         self.btn_ai.pack(side="left")
+        self.btn_src = tk.Button(tabs, text="数据来源", font=self.f_txt, bd=0, relief="flat",
+                                 padx=22, pady=7, cursor="hand2",
+                                 command=lambda: self.switch_tab("src"))
+        self.btn_src.pack(side="left")
 
         bar = tk.Frame(self, bg=BG)
         bar.pack(fill="x", padx=22)
@@ -796,16 +796,16 @@ class App(tk.Tk):
         w = c.winfo_width()
         if w < 100:
             return
+        if getattr(self, "_jump_top", False):
+            self._jump_top = False
+            c.yview_moveto(0)
+            self.after_idle(lambda: self.cv.yview_moveto(0))
         if self.is_src():
             self.draw_src(w)
             return
         rows = getattr(self, "rows_cache", [])
         total_h = max(len(rows) * ROW_H, 10)
         c.configure(scrollregion=(0, 0, w, total_h))
-        if getattr(self, "_jump_top", False):
-            self._jump_top = False
-            c.yview_moveto(0)
-            self.after_idle(lambda: self.cv.yview_moveto(0))
 
         if not rows:
             c.create_text(w // 2, 120, text="没有匹配的型号，换个关键词试试",
@@ -897,9 +897,9 @@ class App(tk.Tk):
         import webbrowser
         c = self.cv
         wrap_w = max(360, w - 96)
-        y = 8
+        y = 10
         for i, (name, url, what, note) in enumerate(SOURCES):
-            box_h = 96
+            box_h = 88
             c.create_rectangle(8, y, w - 8, y + box_h, fill="#fbfcfe", outline=LINE)
             c.create_text(20, y + 16, text="%d. %s" % (i + 1, name), anchor="w", fill=INK,
                           font=("Microsoft YaHei UI", 10, "bold"))
@@ -916,7 +916,7 @@ class App(tk.Tk):
                     line += ch
             if line:
                 lines.append(line)
-            for j, ln in enumerate(lines[:3]):
+            for j, ln in enumerate(lines[:2]):
                 c.create_text(20, y + 56 + j * 17, text=ln, anchor="w", fill=SUB, font=self.f_sm)
             c.create_text(w - 20, y + 16, text=what, anchor="e", fill=MUT, font=self.f_sm)
             y += box_h + 8
