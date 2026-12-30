@@ -2,6 +2,17 @@
 
 [![Release](https://img.shields.io/github/v/release/lovehongtuzi/hardware-benchmark-compare)](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases) [![License](https://img.shields.io/github/license/lovehongtuzi/hardware-benchmark-compare)](LICENSE) [![更新记录](https://img.shields.io/badge/%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-CHANGELOG-blue)](CHANGELOG.md)
 
+## 下载
+
+| 要什么 | 直接点这里 |
+| --- | --- |
+| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.0-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.0/Hardware-Benchmark-Compare-v3.0-win64.exe) |
+| Android 安装包 | [Hardware-Benchmark-Compare-v3.0.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.0/Hardware-Benchmark-Compare-v3.0.apk) |
+| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.0-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.0/Hardware-Benchmark-Compare-v3.0-bundle.zip) |
+| 只要源码 | 页面上方绿色 `代码` 按钮 → `下载 ZIP` |
+
+也可以在页面右侧 `Releases / 发行` 里点开 `v3.0`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
+
 把**台式机显卡**和**笔记本显卡**、**台式 CPU** 和**移动 CPU**放在同一条跑分标尺上对比的小工具：桌面版（Windows / Python · Tkinter）和手机版（Android / Flutter）双端，数据同源。
 
 > 解决的问题：想知道「我这台 1060 6G 的台式机，比朋友的 4060 笔记本快多少？」「R7-6800H 和 i7-12700H 差几成？」——一般参数表只给你规格，不给你统一口径的性能。这个工具把 3DMark 显卡分（附带显存 / 带宽 / 功耗）和 PassMark CPU 单核、多核（附带核心数 / 功耗）并到一张表里，按倍数关系看差距。
