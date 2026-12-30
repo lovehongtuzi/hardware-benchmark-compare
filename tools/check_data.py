@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import sync_data  # noqa: E402  复用同一套解析与定位逻辑
 
-TAGS = {"", "核显", "老卡", "老卡·折算", "魔改", "中国特供", "早年", "常用至强", "冷门至强"}
+TAGS = {"", "核显", "老卡", "老卡·折算", "魔改", "中国特供", "早年", "常用至强"}
 AI_KINDS = {"数据中心", "工作站", "特供", "消费卡"}
 
 
@@ -57,8 +57,10 @@ def main():
                 fails.append("%s/%s: 跑分 %r 未落入任何档位" % (kind, name, score))
 
         confs = {r[5] for r in rows}
-        if not {"A", "C"} <= confs:
-            fails.append("%s: 可信度分级缺失（应为 %s，实际 %s）" % (kind, ["A", "B", "C"], sorted(confs)))
+        # 显卡要求 A（实测）与 C（估算）都在；CPU 统一为 PassMark 口径后只有 B/C
+        need = {"A", "C"} if kind == "gpu" else {"B", "C"}
+        if not need <= confs:
+            fails.append("%s: 可信度分级缺失（应为 %s，实际 %s）" % (kind, sorted(need), sorted(confs)))
 
         scores = sorted(r[2] for r in rows)
         if scores[-1] < 10000:
@@ -67,22 +69,32 @@ def main():
             if a and b / a > 3.0:
                 fails.append("%s: 相邻跑分跳变过大 %d → %d，检查量纲" % (kind, a, b))
 
-    # 至强：必须同时存在「进总榜」和「只在至强表」两组
+    # 至强：v2.1 起只保留常用至强（并入总榜），冷门至强整表删除
     xeon = [r for r in data["cpu"] if r[0].startswith("至强")]
     if not xeon:
         fails.append("cpu: 没有至强条目")
     if not [r for r in xeon if r[6] == "常用至强"]:
         fails.append("cpu: 没有标记为「常用至强」的条目，总榜会缺常用至强")
-    if not [r for r in xeon if r[6] == "冷门至强"]:
-        fails.append("cpu: 没有标记为「冷门至强」的条目，至强专表与总榜无法区分")
-    if len(xeon) < 200:
-        fails.append("cpu: 至强只有 %d 条，疑似丢失" % len(xeon))
+    if [r for r in xeon if r[6] == "冷门至强"]:
+        fails.append("cpu: 仍有「冷门至强」条目，与 v2.1 口径（已删除至强专表）不符")
+    if not (20 <= len(xeon) <= 40):
+        fails.append("cpu: 常用至强 %d 条，超出 20–40 的预期区间" % len(xeon))
 
     # 显卡：早年卡与特供卡都要在
     if not [r for r in data["gpu"] if r[6] in ("老卡", "老卡·折算")]:
         fails.append("gpu: 没有早年显卡")
     if not [r for r in data["gpu"] if r[6] == "中国特供"]:
         fails.append("gpu: 没有中国特供/阉割型号")
+
+    # 数据来源页
+    srcs = data.get("sources") or []
+    if len(srcs) < 6:
+        fails.append("sources: 来源少于 6 条（当前 %d）" % len(srcs))
+    for x in srcs:
+        if not str(x.get("url", "")).startswith("http"):
+            fails.append("sources/%s: 链接不合法 %r" % (x.get("name"), x.get("url")))
+        if not x.get("note") or not x.get("what"):
+            fails.append("sources/%s: 缺少用途或口径说明" % x.get("name"))
 
     # AI 表
     if len(data["ai"]) < 20:

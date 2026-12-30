@@ -7,7 +7,7 @@ void main() {
   test('数据条数与型号唯一', () {
     // 只卡下限量级，避免每次补数据都要改测试；精确条数以 data/hardware.json 为准
     expect(kGpu.length, greaterThanOrEqualTo(115));
-    expect(kCpu.length, greaterThanOrEqualTo(310));
+    expect(kCpu.length, greaterThanOrEqualTo(120));
     expect(kAi.length, greaterThanOrEqualTo(20));
     expect(kGpu.map((e) => e.name).toSet().length, kGpu.length);
     expect(kCpu.map((e) => e.name).toSet().length, kCpu.length);
@@ -18,14 +18,13 @@ void main() {
       expect(['A', 'B', 'C'], contains(h.conf));
       expect(h.tag.length, lessThanOrEqualTo(8));
     }
-    // 至强全系里跑分最高的那批只能标 C（公开单路数据稀少）
+    // v2.1：至强只留常用款（并入总榜），冷门至强整表删除
     final xeons = kCpu.where((e) => e.name.startsWith('至强')).toList();
-    expect(xeons.length, greaterThanOrEqualTo(220));
-    // 至强双分组：常用并入总榜、冷门只进至强分区
-    final common = xeons.where((e) => e.tag == '常用至强').length;
-    expect(common, greaterThanOrEqualTo(25));
-    expect(xeons.where((e) => e.tag == '冷门至强').length,
-        xeons.length - common);
+    expect(xeons.length, inInclusiveRange(20, 40));
+    expect(xeons.where((e) => e.tag == '常用至强').length, xeons.length);
+    expect(kCpu.where((e) => e.tag == '冷门至强').isEmpty, isTrue);
+    // CPU 口径统一为 PassMark：不再出现 A 级实测
+    expect(kCpu.where((e) => e.conf == 'A').isEmpty, isTrue);
     // 早年平台与特供卡必须存在
     expect(kCpu.where((e) => e.tag == '早年').length, greaterThanOrEqualTo(30));
     expect(kGpu.where((e) => e.tag == '老卡·折算').isNotEmpty, isTrue);
@@ -56,10 +55,10 @@ void main() {
     expect(tierOf(true, 5700), '入门'); // GTX 1060 6G
     expect(tierOf(true, 13500), '中端'); // RTX 4060
     expect(tierOf(true, 58000), '旗舰'); // RTX 5090
-    expect(tierOf(false, 4300), '入门'); // i7-7700HQ
-    expect(tierOf(false, 17500), '中端'); // R7-7800X3D
-    expect(tierOf(false, 23000), '中高'); // R7-9700X
-    expect(tierOf(false, 45000), '旗舰'); // R9-9950X
+    expect(tierOf(false, 5900), '入门'); // 至强 E3-1225 v5
+    expect(tierOf(false, 19445), '中端'); // i5-12400F
+    expect(tierOf(false, 26312), '中高'); // R7-5700X3D
+    expect(tierOf(false, 70128), '旗舰'); // R9-9950X3D
   });
 
   test('台式与笔记本同尺排序', () {
@@ -73,5 +72,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('RTX 5090'), findsWidgets);
     expect(find.text('AI 卡'), findsOneWidget);
+    expect(find.text('来源'), findsOneWidget);
+    expect(kSources.length, greaterThanOrEqualTo(6));
+    expect(kSources.first.url.startsWith('https://'), isTrue);
   });
 }

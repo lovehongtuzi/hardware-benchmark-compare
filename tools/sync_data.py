@@ -27,9 +27,11 @@ DART_PATH = os.path.join(ROOT, "android", "lib", "main.dart")
 PY_GPU = re.compile(r"GPU = \[\n.*?\n\]", re.S)
 PY_CPU = re.compile(r"CPU = \[\n.*?\n\]", re.S)
 PY_AI = re.compile(r"AI = \[\n.*?\n\]", re.S)
+PY_SRC = re.compile(r"SOURCES = \[\n.*?\n\]", re.S)
 DART_GPU = re.compile(r"const List<Hw> kGpu = \[\n.*?\n\];", re.S)
 DART_CPU = re.compile(r"const List<Hw> kCpu = \[\n.*?\n\];", re.S)
 DART_AI = re.compile(r"const List<AiHw> kAi = \[\n.*?\n\];", re.S)
+DART_SRC = re.compile(r"const List<HwSrc> kSources = \[\n.*?\n\];", re.S)
 
 
 def read(path):
@@ -109,6 +111,24 @@ def dart_ai_table(rows):
     return "const List<AiHw> kAi = [\n%s\n];" % body
 
 
+def py_src_table(sources):
+    body = "\n".join(
+        '    ("%s", "%s", "%s", "%s"),'
+        % (esc(x["name"]), esc(x["url"]), esc(x["what"]), esc(x["note"]))
+        for x in sources
+    )
+    return "SOURCES = [\n%s\n]" % body
+
+
+def dart_src_table(sources):
+    body = "\n".join(
+        '  HwSrc("%s", "%s", "%s", "%s"),'
+        % (esc(x["name"]), esc(x["url"]), esc(x["what"]), esc(x["note"]))
+        for x in sources
+    )
+    return "const List<HwSrc> kSources = [\n%s\n];" % body
+
+
 def build():
     d = load_rows()
     py_src = read(PY_PATH)
@@ -116,13 +136,15 @@ def build():
     new_py = PY_GPU.sub(lambda m: py_table("GPU", d["gpu"]), py_src, count=1)
     new_py = PY_CPU.sub(lambda m: py_table("CPU", d["cpu"]), new_py, count=1)
     new_py = PY_AI.sub(lambda m: py_ai_table(d["ai"]), new_py, count=1)
+    new_py = PY_SRC.sub(lambda m: py_src_table(d["sources"]), new_py, count=1)
     new_dart = DART_GPU.sub(lambda m: dart_table("kGpu", d["gpu"]), dart_src, count=1)
     new_dart = DART_CPU.sub(lambda m: dart_table("kCpu", d["cpu"]), new_dart, count=1)
     new_dart = DART_AI.sub(lambda m: dart_ai_table(d["ai"]), new_dart, count=1)
-    for token in ("GPU = [", "CPU = [", "AI = ["):
+    new_dart = DART_SRC.sub(lambda m: dart_src_table(d["sources"]), new_dart, count=1)
+    for token in ("GPU = [", "CPU = [", "AI = [", "SOURCES = ["):
         if token not in new_py:
             raise SystemExit("桌面版 Python 数据表定位失败（缺 %s），检查 %s" % (token, PY_PATH))
-    for token in ("kGpu", "kCpu", "kAi"):
+    for token in ("kGpu", "kCpu", "kAi", "kSources"):
         if token not in new_dart:
             raise SystemExit("手机版 Dart 数据表定位失败（缺 %s），检查 %s" % (token, DART_PATH))
     # 替换必须真的写入数据（防止正则没命中却静默通过）
@@ -133,6 +155,8 @@ def build():
         (new_dart, dart_table("kGpu", d["gpu"]), "手机显卡表"),
         (new_dart, dart_table("kCpu", d["cpu"]), "手机处理器表"),
         (new_dart, dart_ai_table(d["ai"]), "手机 AI 表"),
+        (new_py, py_src_table(d["sources"]), "桌面来源表"),
+        (new_dart, dart_src_table(d["sources"]), "手机来源表"),
     ]
     for src, expect, name in expects:
         if expect not in src:
