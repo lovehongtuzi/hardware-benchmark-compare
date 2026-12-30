@@ -5,8 +5,9 @@ import 'package:hardware_compare/main.dart';
 
 void main() {
   test('数据条数与型号唯一', () {
-    expect(kGpu.length, 92);
-    expect(kCpu.length, 59);
+    // 只卡下限量级，避免每次补数据都要改测试；精确条数以 data/hardware.json 为准
+    expect(kGpu.length, greaterThanOrEqualTo(90));
+    expect(kCpu.length, greaterThanOrEqualTo(280));
     expect(kGpu.map((e) => e.name).toSet().length, kGpu.length);
     expect(kCpu.map((e) => e.name).toSet().length, kCpu.length);
     for (final h in [...kGpu, ...kCpu]) {

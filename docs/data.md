@@ -27,6 +27,9 @@
 
 - 显卡：从核显（UHD 620、Iris Xe、Radeon 760M/780M/890M、Arc 130V/140V）到当代旗舰（RTX 5090、RX 9070 XT、Arc B580），覆盖 NVIDIA GTX 700–RTX 50 系、AMD RX 6000/7000/9000 系与 RDNA 核显、Intel Arc A/B 系与核显
 - CPU：从 2015–2016 年的移动四核（i7-6700HQ、i5-6300HQ）到 2025 年的 Zen5 / Arrow Lake / Lunar Lake，覆盖 Intel 酷睿 6–14 代、酷睿 Ultra 200 系、AMD 锐龙 4000–9000 系与锐龙 AI 300 系
+- 至强（Xeon）：224 条，覆盖 E3 v2–v6（含 3 款移动版 E3-1505M/1535M/1545M v5）、E5 v2/v3/v4（含 1600 系列单路高主频）、可扩展 1 代 Bronze/Silver/Gold/Platinum、可扩展 3 代（Ice Lake-SP）、可扩展 4 代（Sapphire Rapids）、至强 E（E-2124 → E-2288G）、至强 W（W-2102 → W-3375、W5/W7/W9 2400/3400 系）
+
+至强按**单路（1P）**取值：一颗 CPU 的 Cinebench R23 多核分。双路整机（2P）约为表内数值的 1.7–1.9 倍，受内存通道与 NUMA 影响，不单独列行；至强 Phi 与至强 D 属加速卡/嵌入式产品，R23 无参考意义，不收录。
 
 台式与笔记本同型号拆成两条记录（平台字段不同），因为它们本来就是两个性能档：`RTX 4070 笔记本` 14,000 vs `RTX 4070` 22,000。
 

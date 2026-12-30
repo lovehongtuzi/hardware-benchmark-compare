@@ -9,7 +9,7 @@ flutter build apk --release     # 产物：build/app/outputs/flutter-apk/app-rel
 
 - Flutter 3.35+ / Dart 3.9+（开发环境：Flutter 3.50.4 / Dart 3.14.4）
 - minSdk 24，targetSdk 36，ABI：arm64-v8a + armeabi-v7a + x86_64
-- 版本号在 `pubspec.yaml` 的 `version: 1.3.0+4`（`+4` 是 versionCode）
+- 版本号在 `pubspec.yaml` 的 `version: 1.4.0+5`（`+4` 是 versionCode）
 
 ## 改数据
 
