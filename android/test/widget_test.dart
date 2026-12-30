@@ -6,19 +6,49 @@ import 'package:hardware_compare/main.dart';
 void main() {
   test('数据条数与型号唯一', () {
     // 只卡下限量级，避免每次补数据都要改测试；精确条数以 data/hardware.json 为准
-    expect(kGpu.length, greaterThanOrEqualTo(90));
-    expect(kCpu.length, greaterThanOrEqualTo(280));
+    expect(kGpu.length, greaterThanOrEqualTo(115));
+    expect(kCpu.length, greaterThanOrEqualTo(310));
+    expect(kAi.length, greaterThanOrEqualTo(20));
     expect(kGpu.map((e) => e.name).toSet().length, kGpu.length);
     expect(kCpu.map((e) => e.name).toSet().length, kCpu.length);
     for (final h in [...kGpu, ...kCpu]) {
       expect(h.score, greaterThan(0));
       expect(h.year, inInclusiveRange(2000, 2026));
-      expect(['NVIDIA', 'AMD', 'Intel'], contains(h.brand));
+      expect(['NVIDIA', 'AMD', 'Intel', '华为'], contains(h.brand));
       expect(['A', 'B', 'C'], contains(h.conf));
+      expect(h.tag.length, lessThanOrEqualTo(8));
     }
     // 至强全系里跑分最高的那批只能标 C（公开单路数据稀少）
     final xeons = kCpu.where((e) => e.name.startsWith('至强')).toList();
     expect(xeons.length, greaterThanOrEqualTo(220));
+    // 至强双分组：常用并入总榜、冷门只进至强分区
+    final common = xeons.where((e) => e.tag == '常用至强').length;
+    expect(common, greaterThanOrEqualTo(25));
+    expect(xeons.where((e) => e.tag == '冷门至强').length,
+        xeons.length - common);
+    // 早年平台与特供卡必须存在
+    expect(kCpu.where((e) => e.tag == '早年').length, greaterThanOrEqualTo(30));
+    expect(kGpu.where((e) => e.tag == '老卡·折算').isNotEmpty, isTrue);
+    expect(kGpu.where((e) => e.name.startsWith('RTX 5090D')).length, 2);
+    expect(kGpu.where((e) => e.name == 'RTX 4090D').length, 1);
+    // 魔改卡（第三方大显存改装）需单独标注
+    expect(kGpu.where((e) => e.tag == '魔改').isNotEmpty, isTrue);
+  });
+
+  test('AI 算力卡数据合理', () {
+    for (final a in kAi) {
+      expect(a.tflops, greaterThan(0));
+      expect(a.vram, greaterThan(0));
+      expect(a.bw, greaterThan(0));
+      expect(['数据中心', '工作站', '特供', '消费卡'], contains(a.kind));
+      expect(['A', 'B', 'C'], contains(a.conf));
+    }
+    final byName = {for (final a in kAi) a.name: a};
+    expect(byName['H100 SXM5']!.tflops, greaterThan(byName['A100 80G SXM']!.tflops));
+    expect(byName['H200 SXM']!.vram, greaterThan(byName['H100 SXM5']!.vram));
+    // 特供卡必须标注清楚
+    expect(byName.containsKey('H20'), isTrue);
+    expect(kAi.where((a) => a.kind == '特供').length, greaterThanOrEqualTo(4));
   });
 
   test('跑分档位阈值', () {
@@ -42,5 +72,6 @@ void main() {
     await tester.pumpWidget(const HwApp());
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('RTX 5090'), findsWidgets);
+    expect(find.text('AI 卡'), findsOneWidget);
   });
 }

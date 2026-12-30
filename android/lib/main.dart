@@ -1,7 +1,8 @@
-// 硬件性能对照 · 手机版 v1.5（跑分版）
+// 硬件性能对照 · 手机版 v2.0（跑分版）
 // 台式与笔记本同尺对比：显卡＝3DMark Time Spy 显卡分，CPU＝Cinebench R23 多核分，
 // 均为公开平均分近似值，受功耗墙/散热影响实际有 ±10% 浮动。
-// 每行带可信度：A 多份评测互证 / B 公开平均 / C 按核心数×频率外推。
+// 每行带可信度（A 多份评测互证 / B 公开平均 / C 外推）与标签备注；
+// 分区：显卡 / 处理器（含常用至强）/ 至强（全部）/ AI 算力卡（算力+显存+带宽，不看 3DMark）。
 // 数据表 kGpu / kCpu 由 tools/sync_data.py 从 data/hardware.json 生成，请勿手工改动列表。
 import 'package:flutter/material.dart';
 
@@ -12,387 +13,469 @@ class Hw {
   final int year;
   final String brand;
   final String conf; // A=多源实测 B=公开平均 C=模型估算
-  const Hw(this.name, this.desktop, this.score, this.year, this.brand, this.conf);
+  final String tag; // 常用至强 / 冷门至强 / 中国特供 / 老卡 / 早年 …（可空）
+  final String note; // 备注，可空
+  const Hw(this.name, this.desktop, this.score, this.year, this.brand, this.conf,
+      this.tag, this.note);
+}
+
+/// AI 算力卡：不看 3DMark，按 BF16 密集算力 + 显存 + 带宽比较
+class AiHw {
+  final String name;
+  final String kind; // 数据中心 / 工作站 / 特供 / 消费卡
+  final int tflops;
+  final int vram;
+  final int bw;
+  final int year;
+  final String brand;
+  final String conf;
+  final String note;
+  const AiHw(this.name, this.kind, this.tflops, this.vram, this.bw, this.year,
+      this.brand, this.conf, this.note);
 }
 
 const List<Hw> kGpu = [
-  Hw("核显 UHD 620", false, 400, 2017, "Intel", "B"),
-  Hw("核显 Iris Xe 96EU", false, 1100, 2020, "Intel", "B"),
-  Hw("核显 Arc 4 核（Ultra 200S）", false, 1300, 2024, "Intel", "B"),
-  Hw("核显 Arc 130V", false, 2600, 2024, "Intel", "B"),
-  Hw("核显 Arc 140V", false, 3300, 2024, "Intel", "B"),
-  Hw("核显 Radeon 760M", false, 2300, 2023, "AMD", "B"),
-  Hw("核显 Radeon 780M", false, 3000, 2023, "AMD", "B"),
-  Hw("核显 Radeon 890M", false, 4000, 2024, "AMD", "B"),
-  Hw("核显 Radeon 8060S（Strix Halo）", false, 6500, 2025, "AMD", "B"),
-  Hw("GT 1030", true, 1500, 2017, "NVIDIA", "B"),
-  Hw("GTX 750 Ti", true, 2100, 2014, "NVIDIA", "B"),
-  Hw("GTX 950M", false, 1900, 2015, "NVIDIA", "B"),
-  Hw("GT 940MX GDDR5", false, 1500, 2016, "NVIDIA", "B"),
-  Hw("MX150 25W", false, 1900, 2017, "NVIDIA", "B"),
-  Hw("GTX 960M", false, 2100, 2015, "NVIDIA", "B"),
-  Hw("GTX 950", true, 2600, 2015, "NVIDIA", "B"),
-  Hw("GTX 960 4G", true, 3300, 2015, "NVIDIA", "B"),
-  Hw("GTX 1050 笔记本", false, 3100, 2017, "NVIDIA", "B"),
-  Hw("GTX 1050 2G", true, 3700, 2016, "NVIDIA", "B"),
-  Hw("GTX 1050 Ti 笔记本", false, 3800, 2017, "NVIDIA", "B"),
-  Hw("GTX 1050 Ti 4G", true, 4600, 2016, "NVIDIA", "B"),
-  Hw("GTX 1060 3G 笔记本", false, 4600, 2017, "NVIDIA", "B"),
-  Hw("GTX 1060 3G", true, 5100, 2016, "NVIDIA", "B"),
-  Hw("GTX 1060 6G 笔记本", false, 5000, 2017, "NVIDIA", "B"),
-  Hw("GTX 1060 6G", true, 5700, 2016, "NVIDIA", "B"),
-  Hw("GTX 1650 笔记本", false, 5500, 2019, "NVIDIA", "B"),
-  Hw("GTX 1650", true, 6300, 2019, "NVIDIA", "A"),
-  Hw("GTX 1660 Ti 笔记本", false, 7600, 2019, "NVIDIA", "B"),
-  Hw("GTX 1660", true, 7700, 2019, "NVIDIA", "A"),
-  Hw("GTX 1660 Super", true, 9000, 2019, "NVIDIA", "A"),
-  Hw("RTX 2060 笔记本", false, 8300, 2019, "NVIDIA", "B"),
-  Hw("RTX 2060", true, 10000, 2019, "NVIDIA", "B"),
-  Hw("RTX 3050 笔记本 95W", false, 7400, 2021, "NVIDIA", "B"),
-  Hw("RTX 3050 8G", true, 9600, 2022, "NVIDIA", "A"),
-  Hw("RTX 3060 笔记本 130W", false, 9600, 2021, "NVIDIA", "B"),
-  Hw("RTX 3060 12G", true, 11300, 2021, "NVIDIA", "A"),
-  Hw("RTX 3060 Ti", true, 14500, 2020, "NVIDIA", "A"),
-  Hw("RTX 3070 笔记本", false, 12500, 2021, "NVIDIA", "B"),
-  Hw("RTX 3070", true, 17000, 2020, "NVIDIA", "A"),
-  Hw("RTX 3080 10G", true, 21500, 2020, "NVIDIA", "A"),
-  Hw("RTX 3080 20G 魔改", true, 21500, 2020, "NVIDIA", "C"),
-  Hw("RTX 3090", true, 26000, 2020, "NVIDIA", "A"),
-  Hw("RTX 4060 笔记本 140W", false, 11500, 2023, "NVIDIA", "B"),
-  Hw("RTX 4060", true, 13500, 2023, "NVIDIA", "A"),
-  Hw("RTX 4060 Ti 8G", true, 16500, 2023, "NVIDIA", "A"),
-  Hw("RTX 4070 笔记本", false, 14000, 2023, "NVIDIA", "B"),
-  Hw("RTX 4070", true, 22000, 2023, "NVIDIA", "A"),
-  Hw("RTX 4070 Super", true, 26500, 2024, "NVIDIA", "A"),
-  Hw("RTX 4070 Ti", true, 28500, 2023, "NVIDIA", "A"),
-  Hw("RTX 4080 笔记本", false, 17500, 2023, "NVIDIA", "B"),
-  Hw("RTX 4080", true, 36500, 2022, "NVIDIA", "A"),
-  Hw("RTX 4090 笔记本", false, 20500, 2023, "NVIDIA", "B"),
-  Hw("RTX 4090", true, 46000, 2022, "NVIDIA", "A"),
-  Hw("RTX 5050 笔记本", false, 9500, 2025, "NVIDIA", "B"),
-  Hw("RTX 5050", true, 13000, 2025, "NVIDIA", "A"),
-  Hw("RTX 5060 笔记本", false, 13000, 2025, "NVIDIA", "B"),
-  Hw("RTX 5060", true, 16500, 2025, "NVIDIA", "A"),
-  Hw("RTX 5060 Ti 8G", true, 18500, 2025, "NVIDIA", "A"),
-  Hw("RTX 5060 Ti 16G", true, 19000, 2025, "NVIDIA", "A"),
-  Hw("RTX 5070 笔记本", false, 15500, 2025, "NVIDIA", "B"),
-  Hw("RTX 5070", true, 26000, 2025, "NVIDIA", "A"),
-  Hw("RTX 5070 Ti 笔记本", false, 18500, 2025, "NVIDIA", "B"),
-  Hw("RTX 5070 Ti", true, 33000, 2025, "NVIDIA", "A"),
-  Hw("RTX 5080 笔记本", false, 19500, 2025, "NVIDIA", "B"),
-  Hw("RTX 5080", true, 40000, 2025, "NVIDIA", "A"),
-  Hw("RTX 5090 笔记本", false, 25600, 2025, "NVIDIA", "B"),
-  Hw("RTX 5090", true, 58000, 2025, "NVIDIA", "A"),
-  Hw("RX 6600", true, 10000, 2021, "AMD", "A"),
-  Hw("RX 6650 XT", true, 12000, 2022, "AMD", "A"),
-  Hw("RX 6700 XT", true, 13500, 2021, "AMD", "A"),
-  Hw("RX 6750 XT", true, 14500, 2022, "AMD", "A"),
-  Hw("RX 6800", true, 17500, 2020, "AMD", "A"),
-  Hw("RX 6800 XT", true, 19500, 2020, "AMD", "A"),
-  Hw("RX 6900 XT", true, 21500, 2020, "AMD", "A"),
-  Hw("RX 6950 XT", true, 22500, 2022, "AMD", "A"),
-  Hw("RX 7600", true, 11000, 2023, "AMD", "A"),
-  Hw("RX 7700 XT", true, 16000, 2023, "AMD", "A"),
-  Hw("RX 7800 XT", true, 19000, 2023, "AMD", "A"),
-  Hw("RX 7900 GRE", true, 21000, 2024, "AMD", "A"),
-  Hw("RX 7900 XT", true, 25000, 2022, "AMD", "A"),
-  Hw("RX 7900 XTX", true, 29000, 2022, "AMD", "A"),
-  Hw("RX 9060", true, 14000, 2025, "AMD", "A"),
-  Hw("RX 9060 XT 16G", true, 16000, 2025, "AMD", "A"),
-  Hw("RX 9070 GRE", true, 25500, 2025, "AMD", "A"),
-  Hw("RX 9070", true, 27500, 2025, "AMD", "A"),
-  Hw("RX 9070 XT", true, 30000, 2025, "AMD", "A"),
-  Hw("Arc A380", true, 4600, 2022, "Intel", "A"),
-  Hw("Arc A580", true, 6500, 2023, "Intel", "A"),
-  Hw("Arc A750", true, 7500, 2022, "Intel", "A"),
-  Hw("Arc A770 16G", true, 8300, 2022, "Intel", "A"),
-  Hw("Arc B570", true, 9000, 2025, "Intel", "A"),
-  Hw("Arc B580", true, 10000, 2025, "Intel", "A"),
+  Hw("核显 UHD 620", false, 400, 2017, "Intel", "B", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
+  Hw("核显 Iris Xe 96EU", false, 1100, 2020, "Intel", "B", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
+  Hw("核显 Arc 4 核（Ultra 200S）", false, 1300, 2024, "Intel", "B", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
+  Hw("GT 1030", true, 1500, 2017, "NVIDIA", "B", "", ""),
+  Hw("GT 940MX GDDR5", false, 1500, 2016, "NVIDIA", "B", "", ""),
+  Hw("GTX 950M", false, 1900, 2015, "NVIDIA", "B", "老卡", "老卡，驱动已停更"),
+  Hw("MX150 25W", false, 1900, 2017, "NVIDIA", "B", "", ""),
+  Hw("GTX 750 Ti", true, 2100, 2014, "NVIDIA", "B", "老卡", "老卡，驱动已停更"),
+  Hw("GTX 960M", false, 2100, 2015, "NVIDIA", "B", "老卡", "老卡，驱动已停更"),
+  Hw("HD 6970", true, 2200, 2010, "AMD", "C", "老卡·折算", "同上，折算估算值"),
+  Hw("核显 Radeon 760M", false, 2300, 2023, "AMD", "B", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
+  Hw("GTX 660 Ti", true, 2400, 2012, "NVIDIA", "C", "老卡", "样本少，折算值"),
+  Hw("GTX 570", true, 2400, 2010, "NVIDIA", "C", "老卡·折算", "同上，折算估算值"),
+  Hw("核显 Arc 130V", false, 2600, 2024, "Intel", "B", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
+  Hw("GTX 950", true, 2600, 2015, "NVIDIA", "B", "老卡", "老卡，驱动已停更"),
+  Hw("GTX 670", true, 2600, 2012, "NVIDIA", "C", "老卡", "样本少，按 680 同架构折算"),
+  Hw("GTX 580", true, 2800, 2010, "NVIDIA", "C", "老卡·折算", "Fermi 不支持 DX12，Time Spy 测不了；此数为按规格折算的估算值"),
+  Hw("核显 Radeon 780M", false, 3000, 2023, "AMD", "B", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
+  Hw("GTX 680", true, 3000, 2012, "NVIDIA", "B", "老卡", "Kepler 旗舰；驱动已停更，取稳定期社区均值"),
+  Hw("GTX 1050 笔记本", false, 3100, 2017, "NVIDIA", "B", "", ""),
+  Hw("核显 Arc 140V", false, 3300, 2024, "Intel", "B", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
+  Hw("GTX 960 4G", true, 3300, 2015, "NVIDIA", "B", "老卡", "老卡，驱动已停更"),
+  Hw("GTX 760", true, 3300, 2013, "NVIDIA", "B", "老卡", "二手常见入门卡"),
+  Hw("HD 7970 GHz", true, 3400, 2012, "AMD", "C", "老卡", "GCN 一代，样本少，折算值"),
+  Hw("R9 280X", true, 3500, 2013, "AMD", "C", "老卡", "7970 换皮"),
+  Hw("GTX 1050 2G", true, 3700, 2016, "NVIDIA", "B", "", ""),
+  Hw("GTX 1050 Ti 笔记本", false, 3800, 2017, "NVIDIA", "B", "", ""),
+  Hw("GTX 770", true, 3900, 2013, "NVIDIA", "B", "老卡", ""),
+  Hw("核显 Radeon 890M", false, 4000, 2024, "AMD", "B", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
+  Hw("GTX 780", true, 4500, 2013, "NVIDIA", "B", "老卡", ""),
+  Hw("GTX 1050 Ti 4G", true, 4600, 2016, "NVIDIA", "B", "", ""),
+  Hw("GTX 1060 3G 笔记本", false, 4600, 2017, "NVIDIA", "B", "", ""),
+  Hw("Arc A380", true, 4600, 2022, "Intel", "A", "", ""),
+  Hw("GTX 780 Ti", true, 4900, 2013, "NVIDIA", "B", "老卡", ""),
+  Hw("GTX 1060 6G 笔记本", false, 5000, 2017, "NVIDIA", "B", "", ""),
+  Hw("GTX 1060 3G", true, 5100, 2016, "NVIDIA", "B", "", ""),
+  Hw("R9 290X", true, 5400, 2013, "AMD", "B", "老卡", "发热大户，二手需看风扇"),
+  Hw("RX 480 8G", true, 5400, 2016, "AMD", "A", "老卡", "矿卡极多"),
+  Hw("GTX 1650 笔记本", false, 5500, 2019, "NVIDIA", "B", "", ""),
+  Hw("GTX 970", true, 5500, 2014, "NVIDIA", "A", "老卡", "4GB 显存门事件型号；至今仍是二手主力"),
+  Hw("GTX 1060 6G", true, 5700, 2016, "NVIDIA", "B", "", ""),
+  Hw("RX 580 8G", true, 5700, 2017, "AMD", "A", "老卡", "矿卡极多，二手价低"),
+  Hw("R9 390", true, 5800, 2015, "AMD", "B", "老卡", ""),
+  Hw("GTX 1650", true, 6300, 2019, "NVIDIA", "A", "", ""),
+  Hw("核显 Radeon 8060S（Strix Halo）", false, 6500, 2025, "AMD", "B", "核显", "分数随内存频率与通道数浮动，双通道 DDR5 与单通道 DDR4 可差 40%"),
+  Hw("Arc A580", true, 6500, 2023, "Intel", "A", "", ""),
+  Hw("GTX 980", true, 6500, 2014, "NVIDIA", "B", "老卡", ""),
+  Hw("RTX 3050 笔记本 95W", false, 7400, 2021, "NVIDIA", "B", "", ""),
+  Hw("Arc A750", true, 7500, 2022, "Intel", "A", "", ""),
+  Hw("GTX 1660 Ti 笔记本", false, 7600, 2019, "NVIDIA", "B", "", ""),
+  Hw("GTX 1660", true, 7700, 2019, "NVIDIA", "A", "", ""),
+  Hw("GTX 980 Ti", true, 7900, 2015, "NVIDIA", "B", "老卡", ""),
+  Hw("RX Vega 56", true, 7900, 2017, "AMD", "B", "老卡", "HBM2，功耗高"),
+  Hw("GTX 1070", true, 8000, 2016, "NVIDIA", "A", "老卡", "矿卡重灾区，二手注意"),
+  Hw("RTX 2060 笔记本", false, 8300, 2019, "NVIDIA", "B", "", ""),
+  Hw("Arc A770 16G", true, 8300, 2022, "Intel", "A", "", ""),
+  Hw("RX Vega 64", true, 8900, 2017, "AMD", "B", "老卡", "HBM2，功耗高"),
+  Hw("GTX 1660 Super", true, 9000, 2019, "NVIDIA", "A", "", ""),
+  Hw("Arc B570", true, 9000, 2025, "Intel", "A", "", ""),
+  Hw("RTX 5050 笔记本", false, 9500, 2025, "NVIDIA", "B", "", ""),
+  Hw("GTX 1080", true, 9500, 2016, "NVIDIA", "A", "老卡", ""),
+  Hw("RTX 3050 8G", true, 9600, 2022, "NVIDIA", "A", "", ""),
+  Hw("RTX 3060 笔记本 130W", false, 9600, 2021, "NVIDIA", "B", "", ""),
+  Hw("RTX 2060", true, 10000, 2019, "NVIDIA", "B", "", ""),
+  Hw("RX 6600", true, 10000, 2021, "AMD", "A", "", ""),
+  Hw("Arc B580", true, 10000, 2025, "Intel", "A", "", ""),
+  Hw("RX 7600", true, 11000, 2023, "AMD", "A", "", ""),
+  Hw("RTX 3060 12G", true, 11300, 2021, "NVIDIA", "A", "", ""),
+  Hw("RTX 4060 笔记本 140W", false, 11500, 2023, "NVIDIA", "B", "", ""),
+  Hw("RX 5700 XT", true, 11500, 2019, "AMD", "A", "老卡", "RDNA1，驱动后期才稳定"),
+  Hw("RX 6650 XT", true, 12000, 2022, "AMD", "A", "", ""),
+  Hw("GTX 1080 Ti", true, 12000, 2017, "NVIDIA", "A", "老卡", "Pascal 长寿命卡，二手中坚"),
+  Hw("RTX 3070 笔记本", false, 12500, 2021, "NVIDIA", "B", "", ""),
+  Hw("RTX 5050", true, 13000, 2025, "NVIDIA", "A", "", ""),
+  Hw("RTX 5060 笔记本", false, 13000, 2025, "NVIDIA", "B", "", ""),
+  Hw("RTX 4060", true, 13500, 2023, "NVIDIA", "A", "", ""),
+  Hw("RX 6700 XT", true, 13500, 2021, "AMD", "A", "", ""),
+  Hw("RTX 4070 笔记本", false, 14000, 2023, "NVIDIA", "B", "", ""),
+  Hw("RX 9060", true, 14000, 2025, "AMD", "A", "", ""),
+  Hw("RTX 3060 Ti", true, 14500, 2020, "NVIDIA", "A", "", ""),
+  Hw("RX 6750 XT", true, 14500, 2022, "AMD", "A", "", ""),
+  Hw("RTX 5070 笔记本", false, 15500, 2025, "NVIDIA", "B", "", ""),
+  Hw("RX 7700 XT", true, 16000, 2023, "AMD", "A", "", ""),
+  Hw("RX 9060 XT 16G", true, 16000, 2025, "AMD", "A", "", ""),
+  Hw("RTX 4060 Ti 8G", true, 16500, 2023, "NVIDIA", "A", "", ""),
+  Hw("RTX 5060", true, 16500, 2025, "NVIDIA", "A", "", ""),
+  Hw("RTX 3070", true, 17000, 2020, "NVIDIA", "A", "", ""),
+  Hw("RTX 4080 笔记本", false, 17500, 2023, "NVIDIA", "B", "", ""),
+  Hw("RX 6800", true, 17500, 2020, "AMD", "A", "", ""),
+  Hw("RTX 5060 Ti 8G", true, 18500, 2025, "NVIDIA", "A", "", ""),
+  Hw("RTX 5070 Ti 笔记本", false, 18500, 2025, "NVIDIA", "B", "", ""),
+  Hw("RTX 5060 Ti 16G", true, 19000, 2025, "NVIDIA", "A", "", ""),
+  Hw("RX 7800 XT", true, 19000, 2023, "AMD", "A", "", ""),
+  Hw("RTX 5080 笔记本", false, 19500, 2025, "NVIDIA", "B", "", ""),
+  Hw("RX 6800 XT", true, 19500, 2020, "AMD", "A", "", ""),
+  Hw("RTX 4090 笔记本", false, 20500, 2023, "NVIDIA", "B", "", ""),
+  Hw("RX 7900 GRE", true, 21000, 2024, "AMD", "A", "", ""),
+  Hw("RTX 3080 10G", true, 21500, 2020, "NVIDIA", "A", "", ""),
+  Hw("RTX 3080 20G 魔改", true, 21500, 2020, "NVIDIA", "C", "魔改", "非公版魔改卡（20GB 显存），按同核心公版水平估值"),
+  Hw("RX 6900 XT", true, 21500, 2020, "AMD", "A", "", ""),
+  Hw("RTX 4070", true, 22000, 2023, "NVIDIA", "A", "", ""),
+  Hw("RX 6950 XT", true, 22500, 2022, "AMD", "A", "", ""),
+  Hw("RX 7900 XT", true, 25000, 2022, "AMD", "A", "", ""),
+  Hw("RX 9070 GRE", true, 25500, 2025, "AMD", "A", "", ""),
+  Hw("RTX 5090 笔记本", false, 25600, 2025, "NVIDIA", "B", "", ""),
+  Hw("RTX 3090", true, 26000, 2020, "NVIDIA", "A", "", ""),
+  Hw("RTX 5070", true, 26000, 2025, "NVIDIA", "A", "", ""),
+  Hw("RTX 4070 Super", true, 26500, 2024, "NVIDIA", "A", "", ""),
+  Hw("RX 9070", true, 27500, 2025, "AMD", "A", "", ""),
+  Hw("RTX 4070 Ti", true, 28500, 2023, "NVIDIA", "A", "", ""),
+  Hw("RX 7900 XTX", true, 29000, 2022, "AMD", "A", "", ""),
+  Hw("RX 9070 XT", true, 30000, 2025, "AMD", "A", "", ""),
+  Hw("RTX 5070 Ti", true, 33000, 2025, "NVIDIA", "A", "", ""),
+  Hw("RTX 4080", true, 36500, 2022, "NVIDIA", "A", "", ""),
+  Hw("RTX 5080", true, 40000, 2025, "NVIDIA", "A", "", ""),
+  Hw("RTX 4090D", true, 43500, 2024, "NVIDIA", "B", "中国特供", "中国特供：CUDA 14592（原版 16384），AI TOPS 1177（原版 1321），游戏图形分约低 5–8%"),
+  Hw("RTX 4090", true, 46000, 2022, "NVIDIA", "A", "", ""),
+  Hw("RTX 5090D V2", true, 53000, 2025, "NVIDIA", "C", "中国特供", "2025-08 起的 D v2：显存 24GB/384bit/1344GB/s（原版 32GB/512bit/1792GB/s），AI TOPS 2375；CUDA 仍 21760，游戏分略降"),
+  Hw("RTX 5090D", true, 56500, 2025, "NVIDIA", "B", "中国特供", "2025-01 中国特供版：AI TOPS 2375（原版 3352），显存仍 32GB/512bit，CUDA 21760 不变；游戏图形分接近原版"),
+  Hw("RTX 5090", true, 58000, 2025, "NVIDIA", "A", "", ""),
 ];
 
 const List<Hw> kCpu = [
-  Hw("i5-7200U", false, 1900, 2016, "Intel", "B"),
-  Hw("奔腾 G5400", true, 2000, 2018, "Intel", "B"),
-  Hw("至强 E5-2609 v2", true, 2600, 2013, "Intel", "B"),
-  Hw("i5-8250U", false, 2800, 2017, "Intel", "B"),
-  Hw("至强 E3-1220 v2", true, 3000, 2012, "Intel", "B"),
-  Hw("i5-6300HQ", false, 3100, 2015, "Intel", "B"),
-  Hw("至强 E3-1220 v3", true, 3100, 2013, "Intel", "B"),
-  Hw("i3-8100", true, 3300, 2017, "Intel", "A"),
-  Hw("i5-7300HQ", false, 3300, 2017, "Intel", "B"),
-  Hw("至强 E5-2609 v3", true, 3300, 2014, "Intel", "B"),
-  Hw("i7-4720HQ", false, 3400, 2015, "Intel", "B"),
-  Hw("至强 E3-1225 v5", true, 3400, 2015, "Intel", "B"),
-  Hw("至强 W-2102", true, 3400, 2017, "Intel", "B"),
-  Hw("至强 E3-1220 v5", true, 3600, 2015, "Intel", "B"),
-  Hw("至强 W-2104", true, 3600, 2017, "Intel", "B"),
-  Hw("至强 E-2124", true, 3700, 2018, "Intel", "B"),
-  Hw("至强 E3-1220 v6", true, 3700, 2017, "Intel", "B"),
-  Hw("至强 E-2224", true, 3800, 2019, "Intel", "B"),
-  Hw("至强 E3-1225 v6", true, 3900, 2017, "Intel", "B"),
-  Hw("R5-4500U", false, 4000, 2020, "AMD", "B"),
-  Hw("i7-6700HQ", false, 4000, 2015, "Intel", "B"),
-  Hw("至强 E-2234", true, 4000, 2019, "Intel", "B"),
-  Hw("至强 E5-2623 v3", true, 4000, 2014, "Intel", "B"),
-  Hw("至强 E5-2623 v4", true, 4000, 2016, "Intel", "B"),
-  Hw("至强 W-2123", true, 4000, 2017, "Intel", "B"),
-  Hw("至强 E3-1230 v2", true, 4100, 2012, "Intel", "B"),
-  Hw("至强 W-2223", true, 4100, 2019, "Intel", "B"),
-  Hw("i7-6820HQ", false, 4200, 2015, "Intel", "B"),
-  Hw("至强 E3-1240 v2", true, 4200, 2012, "Intel", "B"),
-  Hw("至强 E5-2609 v4", true, 4200, 2016, "Intel", "B"),
-  Hw("i7-7700HQ", false, 4300, 2017, "Intel", "B"),
-  Hw("至强 E3-1270 v2", true, 4300, 2012, "Intel", "B"),
-  Hw("至强 E3-1230 v3", true, 4400, 2013, "Intel", "B"),
-  Hw("至强 E3-1231 v3", true, 4400, 2013, "Intel", "B"),
-  Hw("至强 W-2125", true, 4400, 2017, "Intel", "B"),
-  Hw("至强 E3-1240 v3", true, 4500, 2013, "Intel", "B"),
-  Hw("至强 E3-1245 v3", true, 4500, 2013, "Intel", "B"),
-  Hw("至强 E5-2637 v3", true, 4500, 2014, "Intel", "B"),
-  Hw("至强 E5-2637 v4", true, 4500, 2016, "Intel", "B"),
-  Hw("至强 W-2225", true, 4500, 2019, "Intel", "B"),
-  Hw("i5-8300H", false, 4600, 2018, "Intel", "B"),
-  Hw("至强 E3-1270 v3", true, 4600, 2013, "Intel", "B"),
-  Hw("至强 E3-1271 v3", true, 4600, 2013, "Intel", "B"),
-  Hw("至强 E3-1275 v3", true, 4600, 2013, "Intel", "B"),
-  Hw("至强 E3-1505M v5", false, 4600, 2015, "Intel", "B"),
-  Hw("至强 E5-1620 v2", true, 4600, 2013, "Intel", "B"),
-  Hw("至强 E5-1620 v3", true, 4600, 2014, "Intel", "B"),
-  Hw("至强 E5-2620 v2", true, 4600, 2013, "Intel", "B"),
-  Hw("至强 Silver 4112", true, 4600, 2017, "Intel", "C"),
-  Hw("至强 E-2274G", true, 4700, 2019, "Intel", "B"),
-  Hw("至强 E3-1280 v3", true, 4700, 2013, "Intel", "B"),
-  Hw("至强 E5-1620 v4", true, 4800, 2016, "Intel", "B"),
-  Hw("至强 E5-1630 v3", true, 4800, 2014, "Intel", "B"),
-  Hw("至强 E3-1230 v5", true, 4900, 2015, "Intel", "B"),
-  Hw("至强 E5-1630 v4", true, 4900, 2016, "Intel", "B"),
-  Hw("R5-5500U", false, 5000, 2021, "AMD", "B"),
-  Hw("i7-7820HK", false, 5000, 2017, "Intel", "B"),
-  Hw("至强 E3-1240 v5", true, 5000, 2015, "Intel", "B"),
-  Hw("至强 E3-1245 v5", true, 5000, 2015, "Intel", "B"),
-  Hw("至强 E3-1535M v5", false, 5000, 2015, "Intel", "B"),
-  Hw("至强 E3-1270 v5", true, 5100, 2015, "Intel", "B"),
-  Hw("至强 E3-1275 v5", true, 5100, 2015, "Intel", "B"),
-  Hw("至强 E3-1545M v5", false, 5100, 2015, "Intel", "B"),
-  Hw("至强 E3-1280 v5", true, 5200, 2015, "Intel", "B"),
-  Hw("至强 E5-2620 v3", true, 5200, 2014, "Intel", "B"),
-  Hw("至强 Gold 5122", true, 5200, 2017, "Intel", "C"),
-  Hw("i5-10300H", false, 5300, 2020, "Intel", "B"),
-  Hw("至强 E3-1230 v6", true, 5300, 2017, "Intel", "B"),
-  Hw("至强 E5-2630 v2", true, 5300, 2013, "Intel", "B"),
-  Hw("至强 Gold 5222", true, 5300, 2019, "Intel", "C"),
-  Hw("至强 E3-1240 v6", true, 5400, 2017, "Intel", "B"),
-  Hw("至强 E3-1245 v6", true, 5400, 2017, "Intel", "B"),
-  Hw("至强 E3-1270 v6", true, 5500, 2017, "Intel", "B"),
-  Hw("至强 E3-1275 v6", true, 5500, 2017, "Intel", "B"),
-  Hw("至强 Bronze 3104", true, 5600, 2017, "Intel", "C"),
-  Hw("至强 E3-1280 v6", true, 5600, 2017, "Intel", "B"),
-  Hw("至强 Bronze 3204", true, 5700, 2017, "Intel", "C"),
-  Hw("至强 E-2126G", true, 5900, 2018, "Intel", "B"),
-  Hw("至强 E5-2640 v2", true, 5900, 2013, "Intel", "B"),
-  Hw("至强 E5-2620 v4", true, 6000, 2016, "Intel", "B"),
-  Hw("至强 E-2236", true, 6100, 2019, "Intel", "B"),
-  Hw("至强 Silver 4108", true, 6300, 2017, "Intel", "C"),
-  Hw("至强 E-2146G", true, 6500, 2018, "Intel", "B"),
-  Hw("至强 E-2246G", true, 6600, 2019, "Intel", "B"),
-  Hw("至强 E5-1650 v2", true, 6600, 2013, "Intel", "B"),
-  Hw("至强 E5-1650 v3", true, 6600, 2014, "Intel", "B"),
-  Hw("至强 E5-2643 v3", true, 6600, 2014, "Intel", "B"),
-  Hw("至强 E-2136", true, 6700, 2018, "Intel", "B"),
-  Hw("至强 E5-2630 v3", true, 6700, 2014, "Intel", "B"),
-  Hw("至强 E5-2630 v4", true, 6700, 2016, "Intel", "B"),
-  Hw("至强 W-2133", true, 6700, 2017, "Intel", "B"),
-  Hw("至强 Bronze 3106", true, 6800, 2017, "Intel", "C"),
-  Hw("至强 E5-2643 v4", true, 6800, 2016, "Intel", "B"),
-  Hw("至强 E-2176G", true, 6900, 2018, "Intel", "B"),
-  Hw("至强 W-2135", true, 6900, 2017, "Intel", "B"),
-  Hw("至强 E-2276G", true, 7000, 2019, "Intel", "B"),
-  Hw("至强 E5-1660 v2", true, 7000, 2013, "Intel", "B"),
-  Hw("至强 W-2235", true, 7000, 2019, "Intel", "B"),
-  Hw("至强 E-2186G", true, 7100, 2018, "Intel", "B"),
-  Hw("至强 E5-1650 v4", true, 7100, 2016, "Intel", "B"),
-  Hw("至强 E5-2650 v2", true, 7100, 2013, "Intel", "B"),
-  Hw("至强 E5-2640 v3", true, 7200, 2014, "Intel", "B"),
-  Hw("至强 E5-2640 v4", true, 7200, 2016, "Intel", "B"),
-  Hw("至强 Silver 4110", true, 7200, 2017, "Intel", "C"),
-  Hw("至强 E-2286G", true, 7300, 2019, "Intel", "B"),
-  Hw("至强 Silver 4208", true, 7400, 2019, "Intel", "C"),
-  Hw("至强 E5-2660 v2", true, 7700, 2013, "Intel", "B"),
-  Hw("i7-8750H", false, 7800, 2018, "Intel", "B"),
-  Hw("至强 E5-2650 v4", true, 7800, 2016, "Intel", "B"),
-  Hw("至强 Silver 4114", true, 7900, 2017, "Intel", "C"),
-  Hw("i5-10400F", true, 8000, 2020, "Intel", "A"),
-  Hw("至强 E5-2650 v3", true, 7600, 2014, "Intel", "B"),
-  Hw("至强 Silver 4309Y", true, 8000, 2021, "Intel", "C"),
-  Hw("至强 E5-2660 v4", true, 8300, 2016, "Intel", "B"),
-  Hw("至强 E5-2670 v2", true, 8300, 2013, "Intel", "B"),
-  Hw("至强 Silver 4210", true, 8300, 2019, "Intel", "C"),
-  Hw("至强 Silver 4116", true, 8400, 2017, "Intel", "C"),
-  Hw("至强 E5-1660 v3", true, 8700, 2014, "Intel", "B"),
-  Hw("至强 E5-2660 v3", true, 8100, 2014, "Intel", "B"),
-  Hw("至强 E5-2680 v2", true, 8800, 2013, "Intel", "B"),
-  Hw("至强 E-2278G", true, 8900, 2019, "Intel", "B"),
-  Hw("至强 E5-2667 v3", true, 9000, 2014, "Intel", "B"),
-  Hw("至强 Gold 5115", true, 9000, 2017, "Intel", "C"),
-  Hw("至强 E5-1680 v3", true, 9100, 2014, "Intel", "B"),
-  Hw("至强 E5-2667 v4", true, 9100, 2016, "Intel", "B"),
-  Hw("至强 Silver 4214", true, 9100, 2019, "Intel", "C"),
-  Hw("至强 W-2145", true, 9100, 2017, "Intel", "B"),
-  Hw("至强 E5-2670 v4", true, 9200, 2016, "Intel", "B"),
-  Hw("至强 E5-1680 v2", true, 9300, 2013, "Intel", "B"),
-  Hw("至强 E5-2670 v3", true, 9000, 2014, "Intel", "B"),
-  Hw("至强 E5-2690 v2", true, 9300, 2013, "Intel", "B"),
-  Hw("至强 E-2288G", true, 9400, 2019, "Intel", "B"),
-  Hw("至强 E5-1660 v4", true, 9400, 2016, "Intel", "B"),
-  Hw("i7-10875H", false, 9500, 2020, "Intel", "B"),
-  Hw("至强 Gold 6134", true, 9500, 2017, "Intel", "C"),
-  Hw("至强 E5-2695 v2", true, 9600, 2013, "Intel", "B"),
-  Hw("至强 Gold 5215", true, 9600, 2019, "Intel", "C"),
-  Hw("至强 Gold 5315Y", true, 9600, 2021, "Intel", "C"),
-  Hw("至强 W-2245", true, 9600, 2019, "Intel", "B"),
-  Hw("至强 Gold 5217", true, 9700, 2019, "Intel", "C"),
-  Hw("至强 W-3223", true, 9700, 2019, "Intel", "B"),
-  Hw("至强 E5-2683 v3", true, 9800, 2014, "Intel", "B"),
-  Hw("至强 Gold 5120", true, 9800, 2017, "Intel", "C"),
-  Hw("至强 E5-2680 v4", true, 9900, 2016, "Intel", "B"),
-  Hw("至强 Gold 5118", true, 9900, 2017, "Intel", "C"),
-  Hw("至强 E5-2680 v3", true, 9700, 2014, "Intel", "B"),
-  Hw("至强 E5-2683 v4", true, 10200, 2016, "Intel", "B"),
-  Hw("至强 E5-2697 v2", true, 10200, 2013, "Intel", "B"),
-  Hw("至强 E5-2690 v3", true, 10400, 2014, "Intel", "B"),
-  Hw("至强 Silver 4310", true, 10500, 2021, "Intel", "C"),
-  Hw("至强 Silver 4410Y", true, 10500, 2023, "Intel", "C"),
-  Hw("至强 W-2155", true, 10600, 2017, "Intel", "B"),
-  Hw("至强 E5-2690 v4", true, 10700, 2016, "Intel", "B"),
-  Hw("至强 Gold 6126", true, 10700, 2017, "Intel", "C"),
-  Hw("至强 E5-2695 v3", true, 10800, 2014, "Intel", "B"),
-  Hw("至强 Silver 4216", true, 10900, 2019, "Intel", "C"),
-  Hw("至强 W-2255", true, 10900, 2019, "Intel", "B"),
-  Hw("R5-5600", true, 11000, 2022, "AMD", "A"),
-  Hw("至强 Silver 4416+", true, 11000, 2023, "Intel", "C"),
-  Hw("酷睿 Ultra 7 258V", false, 11000, 2024, "Intel", "B"),
-  Hw("至强 E5-2695 v4", true, 11300, 2016, "Intel", "B"),
-  Hw("至强 Gold 6128", true, 11400, 2017, "Intel", "C"),
-  Hw("至强 Platinum 8153", true, 11400, 2017, "Intel", "C"),
-  Hw("至强 E5-2697 v3", true, 11500, 2014, "Intel", "B"),
-  Hw("至强 Gold 6334", true, 11500, 2021, "Intel", "C"),
-  Hw("酷睿 Ultra 9 288V", false, 11500, 2024, "Intel", "B"),
-  Hw("至强 Gold 5218", true, 11600, 2019, "Intel", "C"),
-  Hw("至强 Gold 6132", true, 11700, 2017, "Intel", "C"),
-  Hw("至强 E5-2697A v4", true, 11800, 2016, "Intel", "B"),
-  Hw("至强 Silver 4215", true, 11800, 2019, "Intel", "C"),
-  Hw("至强 E5-2698 v3", true, 11900, 2014, "Intel", "B"),
-  Hw("至强 Gold 6130", true, 11900, 2017, "Intel", "C"),
-  Hw("R7-5800H", false, 12000, 2021, "AMD", "B"),
-  Hw("i7-11800H", false, 12000, 2021, "Intel", "B"),
-  Hw("至强 Silver 4314", true, 12000, 2021, "Intel", "C"),
-  Hw("至强 Gold 5220", true, 12200, 2019, "Intel", "C"),
-  Hw("至强 W-2175", true, 12300, 2017, "Intel", "B"),
-  Hw("至强 E5-2686 v4", true, 12400, 2016, "Intel", "B"),
-  Hw("至强 E5-2697 v4", true, 12400, 2016, "Intel", "B"),
-  Hw("至强 Gold 6140", true, 12400, 2017, "Intel", "C"),
-  Hw("R7-6800H", false, 12500, 2022, "AMD", "B"),
-  Hw("i5-12400", true, 12500, 2022, "Intel", "A"),
-  Hw("至强 Gold 6136", true, 12500, 2017, "Intel", "C"),
-  Hw("至强 W-3235", true, 12600, 2019, "Intel", "B"),
-  Hw("至强 Gold 6138", true, 12700, 2017, "Intel", "C"),
-  Hw("至强 W-2265", true, 12800, 2019, "Intel", "B"),
-  Hw("至强 Gold 6142", true, 12900, 2017, "Intel", "C"),
-  Hw("至强 E5-2699 v3", true, 13000, 2014, "Intel", "B"),
-  Hw("至强 Gold 6230", true, 13000, 2019, "Intel", "C"),
-  Hw("至强 Silver 4316", true, 13000, 2021, "Intel", "C"),
-  Hw("至强 E5-2698 v4", true, 13100, 2016, "Intel", "B"),
-  Hw("至强 Gold 6144", true, 13300, 2017, "Intel", "C"),
-  Hw("至强 Gold 6234", true, 13400, 2019, "Intel", "C"),
-  Hw("至强 W-3323", true, 13400, 2021, "Intel", "C"),
-  Hw("R7-5700X3D", true, 13500, 2024, "AMD", "A"),
-  Hw("i7-13620H", false, 13500, 2023, "Intel", "B"),
-  Hw("至强 Gold 6146", true, 13600, 2017, "Intel", "C"),
-  Hw("至强 Gold 6148", true, 13700, 2017, "Intel", "C"),
-  Hw("至强 Gold 6238", true, 13800, 2019, "Intel", "C"),
-  Hw("R5-7500F", true, 14000, 2023, "AMD", "A"),
-  Hw("至强 Gold 6150", true, 14000, 2017, "Intel", "C"),
-  Hw("至强 Gold 6240", true, 14000, 2019, "Intel", "C"),
-  Hw("至强 W-2195", true, 14000, 2017, "Intel", "B"),
-  Hw("至强 Gold 6152", true, 14100, 2017, "Intel", "C"),
-  Hw("至强 E5-2699 v4", true, 14200, 2016, "Intel", "B"),
-  Hw("至强 Gold 6248", true, 14200, 2019, "Intel", "C"),
-  Hw("至强 W-2275", true, 14200, 2019, "Intel", "B"),
-  Hw("至强 Gold 6242", true, 14300, 2019, "Intel", "C"),
-  Hw("至强 Gold 6154", true, 14400, 2017, "Intel", "C"),
-  Hw("R5-7600", true, 14500, 2023, "AMD", "A"),
-  Hw("R7-5800X3D", true, 14500, 2022, "AMD", "A"),
-  Hw("至强 Gold 6244", true, 14500, 2019, "Intel", "C"),
-  Hw("至强 Gold 6246", true, 14600, 2019, "Intel", "C"),
-  Hw("至强 Gold 6250", true, 14700, 2019, "Intel", "C"),
-  Hw("至强 Gold 6254", true, 14800, 2019, "Intel", "C"),
-  Hw("i7-12700H", false, 15000, 2022, "Intel", "B"),
-  Hw("至强 Gold 5318Y", true, 15000, 2021, "Intel", "C"),
-  Hw("至强 Gold 5418Y", true, 15000, 2023, "Intel", "C"),
-  Hw("至强 Gold 6252", true, 15000, 2019, "Intel", "C"),
-  Hw("至强 Gold 6326", true, 15400, 2021, "Intel", "C"),
-  Hw("至强 Gold 5320", true, 15800, 2021, "Intel", "C"),
-  Hw("至强 W-3245", true, 15800, 2019, "Intel", "B"),
-  Hw("至强 W-3335", true, 16300, 2021, "Intel", "C"),
-  Hw("R5-9600X", true, 16500, 2024, "AMD", "A"),
-  Hw("至强 Gold 6454", true, 16500, 2023, "Intel", "C"),
-  Hw("至强 W-2295", true, 16500, 2019, "Intel", "B"),
-  Hw("至强 Gold 6346", true, 17000, 2021, "Intel", "C"),
-  Hw("R7-7800X3D", true, 17500, 2023, "AMD", "A"),
-  Hw("i5-13400", true, 17500, 2023, "Intel", "A"),
-  Hw("至强 Platinum 8168", true, 17500, 2017, "Intel", "C"),
-  Hw("酷睿 Ultra 7 255H", false, 17500, 2025, "Intel", "B"),
-  Hw("至强 Gold 6330", true, 17800, 2021, "Intel", "C"),
-  Hw("至强 Gold 6338", true, 18500, 2021, "Intel", "C"),
-  Hw("至强 Gold 6444Y", true, 18500, 2023, "Intel", "C"),
-  Hw("至强 Platinum 8276", true, 18500, 2019, "Intel", "C"),
-  Hw("至强 W-3265", true, 18600, 2019, "Intel", "B"),
-  Hw("i5-14400F", true, 19000, 2024, "Intel", "A"),
-  Hw("至强 Gold 6342", true, 19000, 2021, "Intel", "C"),
-  Hw("至强 Gold 6430", true, 19500, 2023, "Intel", "C"),
-  Hw("至强 Platinum 8180", true, 19500, 2017, "Intel", "C"),
-  Hw("至强 Gold 6348", true, 19800, 2021, "Intel", "C"),
-  Hw("至强 Gold 6442Y", true, 19800, 2023, "Intel", "C"),
-  Hw("至强 W-3345", true, 19900, 2021, "Intel", "C"),
-  Hw("R7-9800X3D", true, 20000, 2024, "AMD", "A"),
-  Hw("至强 Gold 6448Y", true, 20000, 2023, "Intel", "C"),
-  Hw("至强 W-3275", true, 20000, 2019, "Intel", "B"),
-  Hw("酷睿 Ultra 9 285H", false, 20000, 2025, "Intel", "B"),
-  Hw("锐龙 AI 9 365", false, 20000, 2024, "AMD", "B"),
-  Hw("i7-13700HX", false, 21000, 2023, "Intel", "B"),
-  Hw("至强 Platinum 8280", true, 21500, 2019, "Intel", "C"),
-  Hw("至强 Platinum 8352Y", true, 21500, 2021, "Intel", "C"),
-  Hw("至强 W5-2455X", true, 22000, 2023, "Intel", "C"),
-  Hw("R7-9700X", true, 23000, 2024, "AMD", "A"),
-  Hw("至强 Platinum 8360Y", true, 23000, 2021, "Intel", "C"),
-  Hw("至强 W-3365", true, 23000, 2021, "Intel", "C"),
-  Hw("锐龙 AI 9 HX 370", false, 23000, 2024, "AMD", "B"),
-  Hw("i5-14600K", true, 24000, 2023, "Intel", "A"),
-  Hw("i7-12700K", true, 24000, 2021, "Intel", "A"),
-  Hw("至强 Gold 6458Q", true, 24000, 2023, "Intel", "C"),
-  Hw("至强 Platinum 8380", true, 25000, 2021, "Intel", "C"),
-  Hw("至强 W-3175X", true, 25500, 2018, "Intel", "B"),
-  Hw("至强 W-3375", true, 25600, 2021, "Intel", "C"),
-  Hw("至强 Platinum 8460Y+", true, 26000, 2023, "Intel", "C"),
-  Hw("至强 W7-2475X", true, 27000, 2023, "Intel", "C"),
-  Hw("酷睿 Ultra 5 245K", true, 28000, 2024, "Intel", "A"),
-  Hw("i7-13700K", true, 30000, 2022, "Intel", "A"),
-  Hw("至强 Platinum 8468", true, 30000, 2023, "Intel", "C"),
-  Hw("至强 W7-2495X", true, 31000, 2023, "Intel", "C"),
-  Hw("酷睿 Ultra 7 255HX", false, 32000, 2025, "Intel", "B"),
-  Hw("R9-9900X", true, 33000, 2024, "AMD", "A"),
-  Hw("至强 Platinum 8480+", true, 33000, 2023, "Intel", "C"),
-  Hw("R9-7945HX", false, 34000, 2023, "AMD", "B"),
-  Hw("酷睿 Ultra 7 265K", true, 36000, 2024, "Intel", "A"),
-  Hw("R9-9955HX", false, 37000, 2025, "AMD", "B"),
-  Hw("R9-7950X", true, 38000, 2022, "AMD", "A"),
-  Hw("至强 W9-3495X", true, 38000, 2023, "Intel", "C"),
-  Hw("酷睿 Ultra 9 275HX", false, 38000, 2025, "Intel", "B"),
-  Hw("i9-13900K", true, 39000, 2022, "Intel", "A"),
-  Hw("i9-14900K", true, 40000, 2023, "Intel", "A"),
-  Hw("酷睿 Ultra 9 285K", true, 43000, 2024, "Intel", "A"),
-  Hw("R9-9950X3D", true, 44000, 2025, "AMD", "A"),
-  Hw("R9-9950X", true, 45000, 2024, "AMD", "A"),
+  Hw("i3-530", true, 700, 2010, "Intel", "C", "早年", "1 代酷睿双核，仅作量级参考"),
+  Hw("速龙 II X4 640", true, 700, 2010, "AMD", "C", "早年", "AM3 平台四核，仅作量级参考"),
+  Hw("赛扬 G1840", true, 800, 2014, "Intel", "C", "早年", "入门双核，仅作量级参考"),
+  Hw("i3-2100", true, 1000, 2011, "Intel", "B", "早年", "2 代酷睿双核"),
+  Hw("i5-750", true, 1300, 2009, "Intel", "C", "早年", "1 代酷睿四核（Lynnfield），无超线程"),
+  Hw("i3-3220", true, 1400, 2012, "Intel", "B", "早年", "3 代酷睿双核"),
+  Hw("A10-7870K", true, 1400, 2015, "AMD", "C", "早年", "APU 四核，核显占优"),
+  Hw("i3-4130", true, 1600, 2013, "Intel", "B", "早年", "4 代酷睿双核"),
+  Hw("i7-920", true, 1700, 2008, "Intel", "C", "早年", "1 代酷睿四核八线程（Nehalem），三通道内存"),
+  Hw("FX-6300", true, 1700, 2012, "AMD", "B", "早年", "推土机六核，单核很弱"),
+  Hw("i5-7200U", false, 1900, 2016, "Intel", "B", "早年", "早年平台，仅作量级参考（DDR3 时代）"),
+  Hw("i5-2400", true, 1900, 2011, "Intel", "B", "早年", "2 代酷睿四核"),
+  Hw("奔腾 G5400", true, 2000, 2018, "Intel", "B", "", ""),
+  Hw("i3-6100", true, 2100, 2015, "Intel", "B", "早年", "6 代酷睿双核"),
+  Hw("i5-2500K", true, 2100, 2011, "Intel", "B", "早年", "2 代经典超频四核"),
+  Hw("i3-7100", true, 2300, 2017, "Intel", "B", "早年", "7 代酷睿双核"),
+  Hw("奔腾 G4560", true, 2300, 2017, "Intel", "B", "早年", "双核四线程，当年性价比神 U"),
+  Hw("i5-4460", true, 2400, 2014, "Intel", "B", "早年", "4 代酷睿四核"),
+  Hw("i5-3570K", true, 2500, 2012, "Intel", "B", "早年", "3 代酷睿四核"),
+  Hw("至强 E5-2609 v2", true, 3000, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i5-4570", true, 2600, 2013, "Intel", "B", "早年", "4 代酷睿四核"),
+  Hw("FX-8350", true, 2600, 2012, "AMD", "B", "早年", "推土机八核，功耗高"),
+  Hw("i5-8250U", false, 2800, 2017, "Intel", "B", "早年", "早年平台，仅作量级参考（DDR3 时代）"),
+  Hw("i5-4690K", true, 2900, 2014, "Intel", "B", "早年", "4 代可超频四核"),
+  Hw("至强 E3-1220 v2", true, 2650, 2012, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i5-6600K", true, 3000, 2015, "Intel", "B", "早年", "6 代可超频四核"),
+  Hw("i7-2600K", true, 3000, 2011, "Intel", "B", "早年", "2 代经典八线程"),
+  Hw("i5-6300HQ", false, 3100, 2015, "Intel", "B", "早年", "早年平台，仅作量级参考（DDR3 时代）"),
+  Hw("至强 E3-1220 v3", true, 2650, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("锐龙 3 1200", true, 3200, 2017, "AMD", "B", "早年", "Zen 入门四核"),
+  Hw("i3-8100", true, 3300, 2017, "Intel", "A", "早年", "早年平台，仅作量级参考（DDR3 时代）"),
+  Hw("i5-7300HQ", false, 3300, 2017, "Intel", "B", "早年", "早年平台，仅作量级参考（DDR3 时代）"),
+  Hw("至强 E5-2609 v3", true, 5300, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i7-4720HQ", false, 3400, 2015, "Intel", "B", "早年", "早年平台，仅作量级参考（DDR3 时代）"),
+  Hw("至强 E3-1225 v5", true, 3400, 2015, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 W-2102", true, 3400, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i7-3770K", true, 3500, 2012, "Intel", "B", "早年", "3 代旗舰四核八线程"),
+  Hw("至强 E3-1220 v5", true, 3300, 2015, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 W-2104", true, 3600, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E-2124", true, 3700, 2018, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1220 v6", true, 3400, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E-2224", true, 3800, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1225 v6", true, 3450, 2017, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("i7-4770K", true, 3900, 2013, "Intel", "B", "早年", "4 代旗舰"),
+  Hw("R5-4500U", false, 4000, 2020, "AMD", "B", "", ""),
+  Hw("i7-6700HQ", false, 4000, 2015, "Intel", "B", "早年", "早年平台，仅作量级参考（DDR3 时代）"),
+  Hw("至强 E-2234", true, 4000, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2623 v3", true, 5500, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2623 v4", true, 5600, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 W-2123", true, 4000, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1230 v2", true, 5900, 2012, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 W-2223", true, 4100, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i7-6820HQ", false, 4200, 2015, "Intel", "B", "早年", "早年平台，仅作量级参考（DDR3 时代）"),
+  Hw("至强 E3-1240 v2", true, 6000, 2012, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2609 v4", true, 6000, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i7-7700HQ", false, 4300, 2017, "Intel", "B", "早年", "早年平台，仅作量级参考（DDR3 时代）"),
+  Hw("至强 E3-1270 v2", true, 6100, 2012, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1230 v3", true, 6100, 2013, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E3-1231 v3", true, 6200, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 W-2125", true, 4400, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1240 v3", true, 6300, 2013, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E3-1245 v3", true, 6350, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2637 v3", true, 6500, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2637 v4", true, 6800, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 W-2225", true, 4500, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i7-4790K", true, 4500, 2014, "Intel", "B", "早年", "4 代高频旗舰，二手常见"),
+  Hw("锐龙 5 1600", true, 4500, 2017, "AMD", "B", "早年", "Zen 六核十二线程"),
+  Hw("i5-8300H", false, 4600, 2018, "Intel", "B", "", ""),
+  Hw("至强 E3-1270 v3", true, 6450, 2013, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E3-1271 v3", true, 6500, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1275 v3", true, 6450, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1505M v5", false, 5200, 2015, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-1620 v2", true, 6200, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-1620 v3", true, 6400, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2620 v2", true, 5000, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 Silver 4112", true, 4600, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i7-6700K", true, 4600, 2015, "Intel", "B", "早年", "6 代旗舰"),
+  Hw("至强 E-2274G", true, 4700, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1280 v3", true, 6600, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-1620 v4", true, 6600, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-1630 v3", true, 6700, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1230 v5", true, 6400, 2015, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-1630 v4", true, 6900, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("R5-5500U", false, 5000, 2021, "AMD", "B", "", ""),
+  Hw("i7-7820HK", false, 5000, 2017, "Intel", "B", "早年", "早年平台，仅作量级参考（DDR3 时代）"),
+  Hw("至强 E3-1240 v5", true, 6500, 2015, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1245 v5", true, 6600, 2015, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E3-1535M v5", false, 5300, 2015, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("锐龙 5 2600", true, 5000, 2018, "AMD", "B", "早年", "Zen+ 六核"),
+  Hw("i5-8400", true, 5000, 2017, "Intel", "B", "早年", "6 核 6 线程，办公/轻度游戏常见"),
+  Hw("至强 E3-1270 v5", true, 6650, 2015, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1275 v5", true, 6700, 2015, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1545M v5", false, 5300, 2015, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1280 v5", true, 6800, 2015, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2620 v3", true, 6500, 2014, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 Gold 5122", true, 5200, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i5-10300H", false, 5300, 2020, "Intel", "B", "", ""),
+  Hw("至强 E3-1230 v6", true, 6600, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2630 v2", true, 6200, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 Gold 5222", true, 5300, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1240 v6", true, 6700, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1245 v6", true, 6800, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("锐龙 7 1700", true, 5400, 2017, "AMD", "B", "早年", "Zen 八核十六线程"),
+  Hw("至强 E3-1270 v6", true, 6900, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1275 v6", true, 6950, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i5-9400F", true, 5500, 2019, "Intel", "B", "", "6 核 6 线程，无核显"),
+  Hw("至强 Bronze 3104", true, 5600, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E3-1280 v6", true, 7000, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 Bronze 3204", true, 5700, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E-2126G", true, 5900, 2018, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2640 v2", true, 7000, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2620 v4", true, 8300, 2016, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E-2236", true, 6100, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 Silver 4108", true, 6300, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E-2146G", true, 6500, 2018, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E-2246G", true, 6600, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-1650 v2", true, 9200, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-1650 v3", true, 9800, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2643 v3", true, 10000, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i7-5820K", true, 6600, 2014, "Intel", "C", "早年", "X99 六核十二线程，需 DDR4 四通道"),
+  Hw("至强 E-2136", true, 6700, 2018, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2630 v3", true, 9200, 2014, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E5-2630 v4", true, 10800, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 W-2133", true, 6700, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 Bronze 3106", true, 6800, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2643 v4", true, 9800, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E-2176G", true, 10400, 2018, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 W-2135", true, 6900, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E-2276G", true, 7000, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-1660 v2", true, 9600, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 W-2235", true, 7000, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E-2186G", true, 7100, 2018, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-1650 v4", true, 10400, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2650 v2", true, 8800, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2640 v3", true, 9900, 2014, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E5-2640 v4", true, 11000, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 Silver 4110", true, 7200, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E-2286G", true, 7300, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 Silver 4208", true, 7400, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("至强 E5-2650 v3", true, 11800, 2014, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("i7-8700K", true, 7600, 2017, "Intel", "A", "早年", "6 核 12 线程"),
+  Hw("至强 E5-2660 v2", true, 9600, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i7-8750H", false, 7800, 2018, "Intel", "B", "", ""),
+  Hw("至强 E5-2650 v4", true, 14200, 2016, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 Silver 4114", true, 7900, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少"),
+  Hw("i5-10400F", true, 8000, 2020, "Intel", "A", "", ""),
+  Hw("至强 Silver 4309Y", true, 12000, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2660 v3", true, 13400, 2014, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E5-2660 v4", true, 15600, 2016, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E5-2670 v2", true, 10800, 2013, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 Silver 4210", true, 12450, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Silver 4116", true, 12600, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-1660 v3", true, 10200, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2680 v2", true, 11800, 2013, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E-2278G", true, 13350, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2667 v3", true, 12000, 2014, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 Gold 5115", true, 13500, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2670 v3", true, 15200, 2014, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("R7-3700X", true, 9000, 2019, "AMD", "A", "", "Zen2 八核，AM4 平台常青"),
+  Hw("i7-9700K", true, 9000, 2018, "Intel", "B", "", "8 核 8 线程，无超线程"),
+  Hw("至强 E5-1680 v3", true, 12000, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2667 v4", true, 12600, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Silver 4214", true, 13650, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-2145", true, 12200, 2017, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E5-2670 v4", true, 16500, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-1680 v2", true, 11000, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2690 v2", true, 12600, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E-2288G", true, 12900, 2019, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E5-1660 v4", true, 12500, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("i7-10875H", false, 9500, 2020, "Intel", "B", "", ""),
+  Hw("至强 Gold 6134", true, 14250, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2695 v2", true, 12000, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 5215", true, 14400, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 5315Y", true, 14400, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-2245", true, 14400, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 5217", true, 14550, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-3223", true, 14550, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2680 v3", true, 16500, 2014, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E5-2683 v3", true, 17000, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 5120", true, 14700, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2680 v4", true, 19000, 2016, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 Gold 5118", true, 14850, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2683 v4", true, 19800, 2016, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E5-2697 v2", true, 13200, 2013, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2690 v3", true, 17500, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Silver 4310", true, 15750, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Silver 4410Y", true, 15750, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-2155", true, 14300, 2017, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 E5-2690 v4", true, 20600, 2016, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 Gold 6126", true, 16050, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2695 v3", true, 18500, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Silver 4216", true, 16350, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-2255", true, 16350, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("R5-5600", true, 11000, 2022, "AMD", "A", "", ""),
+  Hw("至强 Silver 4416+", true, 16500, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("酷睿 Ultra 7 258V", false, 11000, 2024, "Intel", "B", "", ""),
+  Hw("至强 E5-2695 v4", true, 21500, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6128", true, 17100, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Platinum 8153", true, 17100, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2697 v3", true, 20800, 2014, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 Gold 6334", true, 17250, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("酷睿 Ultra 9 288V", false, 11500, 2024, "Intel", "B", "", ""),
+  Hw("至强 Gold 5218", true, 17400, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6132", true, 17550, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2697A v4", true, 24000, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Silver 4215", true, 17700, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2698 v3", true, 21000, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6130", true, 17850, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("R7-5800H", false, 12000, 2021, "AMD", "B", "", ""),
+  Hw("i7-11800H", false, 12000, 2021, "Intel", "B", "", ""),
+  Hw("至强 Silver 4314", true, 18000, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 5220", true, 18300, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-2175", true, 18450, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2686 v4", true, 20500, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2697 v4", true, 23000, 2016, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6140", true, 18600, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("R7-6800H", false, 12500, 2022, "AMD", "B", "", ""),
+  Hw("i5-12400", true, 12500, 2022, "Intel", "A", "", ""),
+  Hw("至强 Gold 6136", true, 18750, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-3235", true, 18900, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6138", true, 19050, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-2265", true, 19200, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6142", true, 19350, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2699 v3", true, 23500, 2014, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6230", true, 19500, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Silver 4316", true, 19500, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2698 v4", true, 24500, 2016, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 Gold 6144", true, 19950, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6234", true, 20100, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-3323", true, 20100, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("R7-5700X3D", true, 13500, 2024, "AMD", "A", "", ""),
+  Hw("i7-13620H", false, 13500, 2023, "Intel", "B", "", ""),
+  Hw("至强 Gold 6146", true, 20400, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6148", true, 20550, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6238", true, 20700, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("R5-7500F", true, 14000, 2023, "AMD", "A", "", ""),
+  Hw("至强 Gold 6150", true, 21000, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6240", true, 21000, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-2195", true, 21000, 2017, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6152", true, 21150, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 E5-2699 v4", true, 26000, 2016, "Intel", "B", "常用至强", "单路 1P 取值；二手常见，注意主板平台与内存代际（DDR3/DDR4）；R23 按公开单路实测校订"),
+  Hw("至强 Gold 6248", true, 21300, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-2275", true, 21300, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6242", true, 21450, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6154", true, 21600, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("R5-7600", true, 14500, 2023, "AMD", "A", "", ""),
+  Hw("R7-5800X3D", true, 14500, 2022, "AMD", "A", "", ""),
+  Hw("至强 Gold 6244", true, 21750, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6246", true, 21900, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6250", true, 22050, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6254", true, 22200, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("i7-12700H", false, 15000, 2022, "Intel", "B", "", ""),
+  Hw("至强 Gold 5318Y", true, 22500, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 5418Y", true, 22500, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6252", true, 22500, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6326", true, 23100, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 5320", true, 23700, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-3245", true, 23700, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-3335", true, 24450, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("R5-9600X", true, 16500, 2024, "AMD", "A", "", ""),
+  Hw("至强 Gold 6454", true, 24750, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-2295", true, 24750, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6346", true, 25500, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("R7-7800X3D", true, 17500, 2023, "AMD", "A", "", ""),
+  Hw("i5-13400", true, 17500, 2023, "Intel", "A", "", ""),
+  Hw("至强 Platinum 8168", true, 26250, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("酷睿 Ultra 7 255H", false, 17500, 2025, "Intel", "B", "", ""),
+  Hw("至强 Gold 6330", true, 26700, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6338", true, 27750, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6444Y", true, 27750, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Platinum 8276", true, 27750, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-3265", true, 27900, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("i5-14400F", true, 19000, 2024, "Intel", "A", "", ""),
+  Hw("至强 Gold 6342", true, 28500, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6430", true, 29250, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Platinum 8180", true, 29250, 2017, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6348", true, 29700, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Gold 6442Y", true, 29700, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-3345", true, 29850, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("R7-9800X3D", true, 20000, 2024, "AMD", "A", "", ""),
+  Hw("至强 Gold 6448Y", true, 30000, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-3275", true, 30000, 2019, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("酷睿 Ultra 9 285H", false, 20000, 2025, "Intel", "B", "", ""),
+  Hw("锐龙 AI 9 365", false, 20000, 2024, "AMD", "B", "", ""),
+  Hw("i7-13700HX", false, 21000, 2023, "Intel", "B", "", ""),
+  Hw("至强 Platinum 8280", true, 32250, 2019, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Platinum 8352Y", true, 32250, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W5-2455X", true, 33000, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("R7-9700X", true, 23000, 2024, "AMD", "A", "", ""),
+  Hw("至强 Platinum 8360Y", true, 34500, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-3365", true, 34500, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("锐龙 AI 9 HX 370", false, 23000, 2024, "AMD", "B", "", ""),
+  Hw("i5-14600K", true, 24000, 2023, "Intel", "A", "", ""),
+  Hw("i7-12700K", true, 24000, 2021, "Intel", "A", "", ""),
+  Hw("至强 Gold 6458Q", true, 36000, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Platinum 8380", true, 37500, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-3175X", true, 38250, 2018, "Intel", "B", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W-3375", true, 38400, 2021, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 Platinum 8460Y+", true, 39000, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W7-2475X", true, 40500, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("酷睿 Ultra 5 245K", true, 28000, 2024, "Intel", "A", "", ""),
+  Hw("i7-13700K", true, 30000, 2022, "Intel", "A", "", ""),
+  Hw("至强 Platinum 8468", true, 45000, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("至强 W7-2495X", true, 46500, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("酷睿 Ultra 7 255HX", false, 32000, 2025, "Intel", "B", "", ""),
+  Hw("R9-9900X", true, 33000, 2024, "AMD", "A", "", ""),
+  Hw("至强 Platinum 8480+", true, 49500, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("R9-7945HX", false, 34000, 2023, "AMD", "B", "", ""),
+  Hw("酷睿 Ultra 7 265K", true, 36000, 2024, "Intel", "A", "", ""),
+  Hw("R9-9955HX", false, 37000, 2025, "AMD", "B", "", ""),
+  Hw("R9-7950X", true, 38000, 2022, "AMD", "A", "", ""),
+  Hw("至强 W9-3495X", true, 57000, 2023, "Intel", "C", "冷门至强", "单路 1P 取值；企业级平台，公开单路 R23 数据稀少；10 核以上按公开实测上修 ~1.5×"),
+  Hw("酷睿 Ultra 9 275HX", false, 38000, 2025, "Intel", "B", "", ""),
+  Hw("i9-13900K", true, 39000, 2022, "Intel", "A", "", ""),
+  Hw("i9-14900K", true, 40000, 2023, "Intel", "A", "", ""),
+  Hw("酷睿 Ultra 9 285K", true, 43000, 2024, "Intel", "A", "", ""),
+  Hw("R9-9950X3D", true, 44000, 2025, "AMD", "A", "", ""),
+  Hw("R9-9950X", true, 45000, 2024, "AMD", "A", "", ""),
 ];
 
 const Color kBlue = Color(0xFF2F6FED);
@@ -401,6 +484,23 @@ const Map<String, Color> kBrandColor = {
   "NVIDIA": Color(0xFF4D8C1F),
   "AMD": Color(0xFFC8102E),
   "Intel": Color(0xFF0A6CD6),
+  "华为": Color(0xFF7A6A5F),
+};
+const Map<String, Color> kTagColor = {
+  "核显": Color(0xFF6B7C93),
+  "老卡": Color(0xFF8A7A5C),
+  "老卡·折算": Color(0xFF9B7B3E),
+  "魔改": Color(0xFF8A5CD6),
+  "中国特供": Color(0xFFC8102E),
+  "早年": Color(0xFF8A7A5C),
+  "常用至强": Color(0xFF2F7D5F),
+  "冷门至强": Color(0xFF7B8698),
+};
+const Map<String, Color> kAiKindColor = {
+  "数据中心": Color(0xFF4D8C1F),
+  "工作站": Color(0xFF0A6CD6),
+  "特供": Color(0xFFC8102E),
+  "消费卡": Color(0xFFD9A13A),
 };
 const Map<String, Color> kTierColor = {
   "集显": Color(0xFF5B93F5),
@@ -437,6 +537,35 @@ String tierOf(bool gpu, int s) {
   }
 }
 
+// AI 算力卡：[型号, 类别, BF16 算力, 显存GB, 带宽GB/s, 年份, 厂商, 可信度, 备注]
+// 由 tools/sync_data.py 从 data/hardware.json 生成，请勿手工改动此列表
+const List<AiHw> kAi = [
+  AiHw("Tesla V100 32G SXM2", "数据中心", 125, 32, 900, 2017, "NVIDIA", "B", "Volta；FP16 张量密集，无 BF16"),
+  AiHw("A100 40G SXM", "数据中心", 312, 40, 1555, 2020, "NVIDIA", "A", "Ampere；BF16 密集算力"),
+  AiHw("A100 80G SXM", "数据中心", 312, 80, 2039, 2020, "NVIDIA", "A", "Ampere 大显存版"),
+  AiHw("A800 80G", "特供", 312, 80, 2039, 2021, "NVIDIA", "B", "中国特供：算力同 A100 80G，NVLink 600→400GB/s"),
+  AiHw("H100 PCIe", "数据中心", 756, 80, 2039, 2022, "NVIDIA", "A", "PCIe 版，算力约 SXM 的 76%"),
+  AiHw("H100 SXM5", "数据中心", 989, 80, 3350, 2022, "NVIDIA", "A", "Hopper 旗舰，NVLink 900GB/s"),
+  AiHw("H800 SXM", "特供", 989, 80, 3350, 2023, "NVIDIA", "B", "中国特供：算力同 H100 SXM，NVLink 砍到 400GB/s"),
+  AiHw("H200 SXM", "数据中心", 989, 141, 4800, 2024, "NVIDIA", "A", "HBM3e，141GB/4.8TB/s"),
+  AiHw("H20", "特供", 148, 96, 4000, 2024, "NVIDIA", "B", "中国特供：算力仅约 H100 SXM 的 15%，但 96GB/4TB/s 适合大模型推理"),
+  AiHw("B200 SXM", "数据中心", 2250, 192, 8000, 2024, "NVIDIA", "B", "Blackwell；BF16 密集约 2.25 PFLOPS"),
+  AiHw("L4", "数据中心", 121, 24, 300, 2023, "NVIDIA", "A", "72W 低功耗推理卡"),
+  AiHw("L40S", "数据中心", 366, 48, 864, 2023, "NVIDIA", "A", "无 NVLink，推理+图形两用"),
+  AiHw("RTX A4000", "工作站", 153, 16, 448, 2021, "NVIDIA", "B", "Ampere 单槽工作站卡"),
+  AiHw("RTX A5000", "工作站", 222, 24, 768, 2021, "NVIDIA", "B", "Ampere 24G"),
+  AiHw("RTX A6000", "工作站", 310, 48, 768, 2020, "NVIDIA", "B", "二手 48G 工作站卡，本地跑模型常见"),
+  AiHw("RTX 6000 Ada", "工作站", 363, 48, 960, 2022, "NVIDIA", "B", "Ada 48G，FP16 张量密集"),
+  AiHw("RTX PRO 6000 Blackwell", "工作站", 2000, 96, 1792, 2025, "NVIDIA", "C", "96GB 工作站旗舰；密集算力官方未单列，取估值"),
+  AiHw("RTX 5090", "消费卡", 419, 32, 1792, 2025, "NVIDIA", "B", "非专业卡，单卡本地跑模型常用；列此便于与专业卡对比"),
+  AiHw("RTX 5090D", "特供", 297, 32, 1792, 2025, "NVIDIA", "B", "中国特供：BF16 419→297 TFLOPS，显存仍 32GB"),
+  AiHw("RTX 5090D V2", "特供", 297, 24, 1344, 2025, "NVIDIA", "C", "中国特供：显存降到 24GB、带宽 1344GB/s，AI 能力进一步受限"),
+  AiHw("Radeon Instinct MI210", "数据中心", 181, 64, 1638, 2022, "AMD", "B", "AMD CDNA2，ROCm 生态"),
+  AiHw("MI300X", "数据中心", 1300, 192, 5300, 2023, "AMD", "B", "192GB HBM3，大模型推理显存优势明显"),
+  AiHw("Gaudi 3", "数据中心", 1835, 128, 3700, 2024, "Intel", "B", "Habana 架构，非 CUDA 生态"),
+  AiHw("昇腾 910B", "数据中心", 376, 64, 1600, 2023, "华为", "C", "国产算力卡（CANN 软件栈）；参数以厂商口径为准，取估值"),
+];
+
 enum SortMode { desc, asc, year }
 
 void main() => runApp(const HwApp());
@@ -466,18 +595,43 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  bool gpuTab = true;
+  int tab = 0; // 0 显卡 / 1 处理器（含常用至强）/ 2 至强（全部）/ 3 AI 算力卡
   String filter = "all"; // all / 台式 / 笔记本
   String brand = "all";
+  String conf = "all";
   String query = "";
   SortMode sort = SortMode.desc;
   final List<String> selected = [];
 
-  List<Hw> get data => gpuTab ? kGpu : kCpu;
+  bool get isAi => tab == 3;
+
+  List<Hw> get data {
+    if (tab == 0) return kGpu;
+    if (tab == 1) return kCpu.where((e) => e.tag != "冷门至强").toList();
+    if (tab == 2) return kCpu.where((e) => e.name.startsWith("至强")).toList();
+    return const [];
+  }
+
   int get maxScore => data.map((e) => e.score).reduce((a, b) => a > b ? a : b);
+  int get maxTflops => kAi.map((e) => e.tflops).reduce((a, b) => a > b ? a : b);
+
   List<String> get brands {
-    final s = data.map((e) => e.brand).toSet().toList()..sort();
+    final s = (isAi ? kAi.map((e) => e.brand) : data.map((e) => e.brand)).toSet().toList()..sort();
     return ["all", ...s];
+  }
+
+  List<AiHw> get aiRows {
+    final q = query.trim().toLowerCase();
+    final out = kAi.where((e) {
+      if (brand != "all" && e.brand != brand) return false;
+      if (conf != "all" && e.conf != conf) return false;
+      if (q.isNotEmpty &&
+          !e.name.toLowerCase().contains(q) &&
+          !e.kind.contains(query.trim())) return false;
+      return true;
+    }).toList();
+    out.sort((a, b) => b.tflops.compareTo(a.tflops));
+    return out;
   }
 
   List<Hw> get rows {
@@ -486,9 +640,11 @@ class _HomePageState extends State<HomePage> {
       if (filter == "台式" && !e.desktop) return false;
       if (filter == "笔记本" && e.desktop) return false;
       if (brand != "all" && e.brand != brand) return false;
+      if (conf != "all" && e.conf != conf) return false;
       if (q.isNotEmpty &&
           !e.name.toLowerCase().contains(q) &&
-          !e.brand.toLowerCase().contains(q)) return false;
+          !e.brand.toLowerCase().contains(q) &&
+          !e.tag.contains(query.trim())) return false;
       return true;
     }).toList();
     if (sort == SortMode.desc) {
@@ -504,10 +660,12 @@ class _HomePageState extends State<HomePage> {
     return out;
   }
 
-  void switchTab(bool gpu) {
+  void switchTab(int t) {
     setState(() {
-      gpuTab = gpu;
+      tab = t;
       brand = "all";
+      conf = "all";
+      filter = "all";
       selected.clear();
     });
   }
@@ -529,6 +687,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final list = rows;
+    final aiList = isAi ? aiRows : const <AiHw>[];
     return Scaffold(
       appBar: AppBar(
         title: const Text("硬件性能对照",
@@ -539,7 +698,7 @@ class _HomePageState extends State<HomePage> {
           Padding(
             padding: EdgeInsets.only(right: 14),
             child: Center(
-              child: Text("v1.5",
+              child: Text("v2.0",
                   style: TextStyle(fontSize: 12, color: Colors.black38)),
             ),
           ),
@@ -552,7 +711,12 @@ class _HomePageState extends State<HomePage> {
               padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text("台式与笔记本同尺对比 · 点按最多 4 项看倍数",
+                child: Text(
+                    isAi
+                        ? "AI 算力卡按 BF16 密集算力比，另列显存与带宽 · 不看 3DMark"
+                        : (tab == 2
+                            ? "全部至强（含常用与冷门）· 单路 1P 取值 · 点按最多 4 项看倍数"
+                            : "台式与笔记本同尺对比 · 点按最多 4 项看倍数"),
                     style: TextStyle(fontSize: 12, color: Colors.black54)),
               ),
             ),
@@ -568,7 +732,7 @@ class _HomePageState extends State<HomePage> {
                         child: TextField(
                           onChanged: (v) => setState(() => query = v),
                           decoration: InputDecoration(
-                            hintText: "搜索型号或厂商，如 9070 / AMD",
+                            hintText: isAi ? "搜索型号或类别，如 H100 / 特供" : "搜索型号、厂商或标签，如 5060 / 常用至强",
                             hintStyle: const TextStyle(fontSize: 13),
                             isDense: true,
                             filled: true,
@@ -596,12 +760,13 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      for (final f in const ["all", "台式", "笔记本"]) ...[
-                        _chip(f),
-                        const SizedBox(width: 8),
-                      ],
+                      if (!isAi)
+                        for (final f in const ["all", "台式", "笔记本"]) ...[
+                          _chip(f),
+                          const SizedBox(width: 8),
+                        ],
                       const Spacer(),
-                      Text("${list.length} 款",
+                      Text(isAi ? "${aiList.length} 款" : "${list.length} 款",
                           style: const TextStyle(
                               fontSize: 12, color: Colors.black45)),
                     ],
@@ -619,30 +784,57 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 30,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (final c in const ["all", "A", "B", "C"]) ...[
+                          _confChip(c),
+                          const SizedBox(width: 8),
+                        ],
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 6),
             Expanded(
-              child: list.isEmpty
-                  ? const Center(
-                      child: Text("没有匹配的型号",
-                          style: TextStyle(color: Colors.black38)))
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
-                      itemCount: list.length,
-                      separatorBuilder: (_, __) =>
-                          const Divider(height: 1, color: Color(0xFFE8ECF1)),
-                      itemBuilder: (ctx, i) => _row(list[i]),
-                    ),
+              child: isAi
+                  ? (aiList.isEmpty
+                      ? const Center(
+                          child: Text("没有匹配的型号",
+                              style: TextStyle(color: Colors.black38)))
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+                          itemCount: aiList.length,
+                          separatorBuilder: (_, __) => const Divider(
+                              height: 1, color: Color(0xFFE8ECF1)),
+                          itemBuilder: (ctx, i) => _aiRow(aiList[i]),
+                        ))
+                  : (list.isEmpty
+                      ? const Center(
+                          child: Text("没有匹配的型号",
+                              style: TextStyle(color: Colors.black38)))
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+                          itemCount: list.length,
+                          separatorBuilder: (_, __) => const Divider(
+                              height: 1, color: Color(0xFFE8ECF1)),
+                          itemBuilder: (ctx, i) => _row(list[i]),
+                        )),
             ),
-            _compareBar(),
+            if (!isAi) _compareBar(),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
               child: Text(
-                gpuTab
-                    ? "跑分＝3DMark Time Spy 显卡分；色点＝厂商；A 多份评测互证 ±5%，B 公开平均 ±10–15%，C 按核心数×频率外推 ±20–30%"
-                    : "跑分＝Cinebench R23 多核分（单路）；色点＝厂商；A 多份评测互证 ±5%，B 公开平均 ±10–15%，C 外推 ±20–30%（可扩展至强、至强 W 顶级）",
+                isAi
+                    ? "算力＝BF16 密集 TFLOPS；特供卡（H20/A800/H800/5090D 系）算力与 NVLink 被削减，选型看显存与带宽更实际"
+                    : (tab == 0
+                        ? "跑分＝3DMark Time Spy 显卡分（同一内部标尺，看倍数别看绝对值）；老卡·折算＝无 DX12 规格折算；A ±5% / B ±10–15% / C ±20–30%"
+                        : "跑分＝Cinebench R23 多核分（单路 1P）；常用至强已并入总榜，冷门至强只在至强分区；A ±5% / B ±10–15% / C ±20–30%"),
                 style: const TextStyle(fontSize: 10.5, color: Colors.black38),
               ),
             ),
@@ -653,11 +845,11 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _tabSwitch() {
-    Widget seg(String label, bool gpu) {
-      final on = gpuTab == gpu;
+    Widget seg(String label, int idx) {
+      final on = tab == idx;
       return Expanded(
         child: GestureDetector(
-          onTap: () => switchTab(gpu),
+          onTap: () => switchTab(idx),
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
@@ -682,8 +874,10 @@ class _HomePageState extends State<HomePage> {
         borderRadius: BorderRadius.circular(11),
       ),
       child: Row(children: [
-        seg("显卡 GPU", true),
-        seg("处理器 CPU", false),
+        seg("显卡", 0),
+        seg("处理器", 1),
+        seg("至强", 2),
+        seg("AI 卡", 3),
       ]),
     );
   }
@@ -769,7 +963,7 @@ class _HomePageState extends State<HomePage> {
   Widget _row(Hw h) {
     final on = selected.contains(h.name);
     final color = kBrandColor[h.brand] ?? kBlue;
-    final tier = tierOf(gpuTab, h.score);
+    final tier = tierOf(tab == 0, h.score);
     return InkWell(
       onTap: () => tap(h),
       child: Container(
@@ -822,6 +1016,10 @@ class _HomePageState extends State<HomePage> {
                 _miniTag(tier, kTierColor[tier] ?? Colors.grey),
                 const SizedBox(width: 6),
                 _miniTag(h.conf, kConfColor[h.conf] ?? Colors.grey),
+                if (h.tag.isNotEmpty) ...[
+                  const SizedBox(width: 6),
+                  _miniTag(h.tag, kTagColor[h.tag] ?? Colors.grey),
+                ],
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 38,
@@ -832,6 +1030,11 @@ class _HomePageState extends State<HomePage> {
                 ),
               ],
             ),
+            if (h.note.isNotEmpty) ...[
+              const SizedBox(height: 5),
+              Text(h.note,
+                  style: const TextStyle(fontSize: 10.5, color: Colors.black45)),
+            ],
           ],
         ),
       ),
@@ -846,6 +1049,101 @@ class _HomePageState extends State<HomePage> {
       child: Text(text,
           style: const TextStyle(
               color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+    );
+  }
+
+  Widget _confChip(String c) {
+    final on = conf == c;
+    final label = c == "all" ? "全部可信度" : "$c 级";
+    final col = c == "all" ? const Color(0xFF1D2430) : (kConfColor[c] ?? Colors.grey);
+    return GestureDetector(
+      onTap: () => setState(() => conf = c),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+        decoration: BoxDecoration(
+          color: on ? col : const Color(0xFFF7F9FC),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(label,
+            style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: on ? Colors.white : Colors.black54)),
+      ),
+    );
+  }
+
+  Widget _aiRow(AiHw a) {
+    final color = kBrandColor[a.brand] ?? kBlue;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                margin: const EdgeInsets.only(right: 7),
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              Expanded(
+                child: Text(a.name,
+                    style: const TextStyle(
+                        fontSize: 14.5, fontWeight: FontWeight.w700)),
+              ),
+              Text("${a.tflops}",
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.black87)),
+              const SizedBox(width: 3),
+              const Text("TF",
+                  style: TextStyle(fontSize: 9.5, color: Colors.black38)),
+            ],
+          ),
+          const SizedBox(height: 7),
+          Row(
+            children: [
+              _miniTag(a.kind, kAiKindColor[a.kind] ?? Colors.grey),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: Stack(
+                    children: [
+                      Container(height: 8, color: const Color(0xFFEEF1F5)),
+                      FractionallySizedBox(
+                        widthFactor: (a.tflops / maxTflops).clamp(0.02, 1.0),
+                        child: Container(height: 8, color: color),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text("${a.vram}G / ${a.bw}GB/s",
+                  style: const TextStyle(fontSize: 10.5, color: Colors.black54)),
+              const SizedBox(width: 6),
+              _miniTag(a.conf, kConfColor[a.conf] ?? Colors.grey),
+              const SizedBox(width: 6),
+              SizedBox(
+                width: 38,
+                child: Text("${a.year}",
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(
+                        fontSize: 11.5, color: Colors.black38)),
+              ),
+            ],
+          ),
+          if (a.note.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Text(a.note,
+                style: const TextStyle(fontSize: 10.5, color: Colors.black45)),
+          ],
+        ],
+      ),
     );
   }
 
