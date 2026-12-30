@@ -1,5 +1,7 @@
 # 硬件性能对照表 · Hardware Benchmark Compare
 
+[![Release](https://img.shields.io/github/v/release/lovehongtuzi/hardware-benchmark-compare)](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases) [![License](https://img.shields.io/github/license/lovehongtuzi/hardware-benchmark-compare)](LICENSE) [![更新记录](https://img.shields.io/badge/%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-CHANGELOG-blue)](CHANGELOG.md)
+
 把**台式机显卡**和**笔记本显卡**、**台式 CPU** 和**移动 CPU**放在同一条跑分标尺上对比的小工具：桌面版（Windows / Python · Tkinter）和手机版（Android / Flutter）双端，数据同源。
 
 > 解决的问题：想知道「我这台 1060 6G 的台式机，比朋友的 4060 笔记本快多少？」「R7-6800H 和 i7-12700H 差几成？」——一般参数表只给你规格，不给你统一口径的性能。这个工具把 3DMark 显卡分（附带显存 / 带宽 / 功耗）和 PassMark CPU 单核、多核（附带核心数 / 功耗）并到一张表里，按倍数关系看差距。
