@@ -498,7 +498,7 @@ class App(tk.Tk):
             foot, bg=BG, fg=MUT, font=("Microsoft YaHei UI", 8), justify="left",
             anchor="w", wraplength=1040,
             text="口径：显卡跑分＝3DMark Time Spy 显卡分；CPU 多核＝PassMark CPU Mark，单核＝PassMark Thread Rating；"
-                 "显卡分整列取 3DMark Time Spy 显卡分：桌面 NVIDIA/AMD 取 chiptier 桌面天梯榜原始值，Intel 10 行与 GTX 980 Ti 取 NotebookCheck 实测；标「折算」的行无公开实测，仅作量级参考。CPU 多核取 PassMark CPU Mark，单核取 PassMark Thread Rating，均按 rank.6idc.com 当前页面录入。\n"
+                 "显卡分只收公开的 3DMark Time Spy 显卡分：桌面 NVIDIA/AMD 取 chiptier 桌面天梯榜原始值，Intel 10 行与 GTX 980 Ti、GTX 970、GTX 1080 Ti、GT 1030、R9 290X 等取 NotebookCheck 实测，笔记本行取 NotebookCheck 同型号多机型均值（备注带样本数）；查不到原始分的行标「待定」、分数留空显示 待定 N/A，不做任何折算。CPU 多核取 PassMark CPU Mark，单核取 PassMark Thread Rating，均按 rank.6idc.com 当前页面录入。\n"
                  "带宽＝显存位宽÷8×等效速率（GDDR6/7 双倍数据率、GDDR6X 四倍、HBM 按平台标称）；"
                  "核显无独立显存，带宽记 0 并显示「—」，备注里说明共享内存的影响。\n"
                  "色点＝厂商：绿 NVIDIA / 红 AMD / 蓝 Intel / 灰 华为；鼠标停在 ⋯ 上看备注，「数据来源」页有全部链接。")

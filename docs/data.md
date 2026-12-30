@@ -99,7 +99,7 @@ v3.1 之后这列剩下的最大问题是「实测值」和「×0.76 校正值�
 两层错误叠在一起：
 
 1. 老卡行（980 Ti / 980 / 970 / 780 Ti / 770 / 680 …）不是任何测试平台的实测值，而是按「核心数 × 频率」折算出来的，对 Maxwell 这类在 DX12 里吃不全的架构天生虚高；
-2. `RTX 2060` 这类现代卡又被 v3.0 的统一系数压了 24%，5,780 ≈ 7,732 × 0.75。
+2. `RTX 2060` 这类现代卡又被 v3.0 的统一系数压了 24%，5,780 ≈ 7,631 × 0.76。
 
 v3.2 的处理：**废掉统一系数，桌面 NVIDIA/AMD 55 行直接写 3DMark Time Spy 显卡分的平台原始值。**
 
@@ -131,7 +131,7 @@ v3.2 的处理：**废掉统一系数，桌面 NVIDIA/AMD 55 行直接写 3DMark
 
 - 实测来源：桌面 NVIDIA/AMD 55 行取 chiptier 的 3DMark TimeSpy 显卡分；Intel 10 行与 GTX 980 Ti、GTX 970、GTX 1080 Ti、GT 1030、R9 290X、RX Vega 64、GTX 680、R9 280X 取 NotebookCheck 的 `3DMark Time Spy Graphics`（该站给 min/moyenne/médian/maximum 与样本数）；笔记本 20 余行取同一区块的 moyenne 均值。
 - 笔记本实测值与样本数（节选）：RTX 5090 笔记本 23,952（19,216–26,212）｜RTX 4080 笔记本 17,764（13,282–19,663）｜RTX 4060 笔记本 9,943（n=56）｜RTX 3060 笔记本 8,057（n=49）｜RTX 2060 笔记本 6,206（n=41）｜GTX 1060 笔记本 3,601（n=20）｜核显 8060S 10,970（n=15）｜核显 780M 2,659（n=81）。
-- 待定 27 行：这些卡的 NotebookCheck 页面只有综合 `Performance Rating`（3DMark 11 + Fire Strike + Time Spy 混合分），没有单列 Time Spy Graphics；chiptier 也没有收录。按不自己折算的原则，分数留 0、标签「待定」、备注写「公开源查不到该型 3DMark Time Spy 原始分……找到实测后补」。
+- 待定 24 行：这些卡的 NotebookCheck 页面只有综合 `Performance Rating`（3DMark 11 + Fire Strike + Time Spy 混合分），没有单列 Time Spy Graphics；chiptier 也没有收录。按不自己折算的原则，分数留 0、标签「待定」、备注写「公开源查不到该型 3DMark Time Spy 原始分……找到实测后补」。
 - 程序表现：待定行不画条形、跑分列显示 `待定 N/A`、档位显示 `待定`，按分数排序时沉底。
 - 残留口径差异：桌面用「单一机型实测值」，笔记本用「同型号多机型均值」，两者都来自 NotebookCheck/chiptier 原始数据，但桌面与笔记本之间的对比精度略低于同平台内部对比。
 
