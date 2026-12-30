@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""桌面版数据自检（v3.4）。
+"""桌面版数据自检（v3.5）。
 
 直接 import desktop/hardware_compare.py 里的内联表，检查条数、版本、分档阈值，
 以及本轮最容易出错的几条排序关系（老卡 vs 现代卡）。
@@ -23,7 +23,7 @@ def chk(cond, msg):
         fails.append(msg)
 
 
-chk(hc.VERSION == "3.4", "VERSION 应为 3.4，实际 %r" % hc.VERSION)
+chk(hc.VERSION == "3.5", "VERSION 应为 3.5，实际 %r" % hc.VERSION)
 chk(len(hc.GPU) == 119, "显卡应为 119 条，实际 %d" % len(hc.GPU))
 chk(len(hc.SOURCES) == 11, "来源应为 11 条，实际 %d" % len(hc.SOURCES))
 chk(hc.TIERS["gpu"] == [0, 4000, 9000, 15000, 21000, 30000, 36000],
@@ -56,9 +56,7 @@ chk(len(pend) == 8, "待定行数量异常：%d" % len(pend))
 chk(all(r[2] == 0 for r in pend), "待定行分数必须为 0")
 chk(all("待定" in r[9] for r in pend), "待定行备注必须写明理由")
 chk(all(r[2] > 0 for r in hc.GPU if r[8] != "待定"), "非待定行分数必须为正")
-chk(all(len(r) == 11 for r in hc.GPU), "显卡行应为 11 字段（含跑分日期）")
-chk(all(r[10] == "2026-12-30" for r in hc.GPU if r[2] > 0), "有分数的行跑分日期应为 2026-12-30")
-chk(all(r[10] == "" for r in hc.GPU if r[2] == 0), "待定行不应有跑分日期")
+chk(all(len(r) == 10 for r in hc.GPU), "显卡行应为 10 字段（v3.5 去掉跑分日期）")
 
 # 全表不许有负分、重复型号
 names = [r[0] for r in hc.GPU]

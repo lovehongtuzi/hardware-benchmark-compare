@@ -27,13 +27,7 @@ def main():
     if len(names) != len(set(names)):
         fails.append("gpu: 型号重名 %s" % sorted({n for n in names if names.count(n) > 1}))
     for r in gpu:
-        name, plat, score, vram, bw, tdp, year, brand, tag, note, rdate = r
-        if score > 0 and not rdate:
-            fails.append("gpu/%s: 有分数就必须有跑分日期" % name)
-        if score == 0 and rdate:
-            fails.append("gpu/%s: 待定行不应有跑分日期" % name)
-        if rdate and len(rdate) != 10:
-            fails.append("gpu/%s: 跑分日期格式应为 YYYY-MM-DD" % name)
+        name, plat, score, vram, bw, tdp, year, brand, tag, note = r
         if score < 0 or (score == 0 and tag != "待定"):
             fails.append("gpu/%s: 3DMark 分必须为正（待定行除外）" % name)
         if not (2000 <= year <= 2026):
