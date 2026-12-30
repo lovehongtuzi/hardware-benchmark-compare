@@ -42,7 +42,11 @@ void main() {
     expect(kCpu.where((e) => e.tag == '早年').length, greaterThanOrEqualTo(30));
     expect(kGpu.where((e) => e.name.startsWith('RTX 5090D')).length, 2);
     expect(kGpu.where((e) => e.name == 'RTX 4090D').length, 1);
-    expect(kGpu.where((e) => e.tag == '魔改').isNotEmpty, isTrue);
+    expect(kGpu.where((e) => e.name.contains('魔改')).isNotEmpty, isTrue);
+    // v3.4：有分数的行必须带跑分日期
+    for (final h in kGpu) {
+      if (h.score > 0) expect(h.date, isNotEmpty);
+    }
   });
 
   test('CPU 双榜口径：单核小于多核，且两榜排序不同', () {

@@ -6,7 +6,7 @@ data/hardware.json 是唯一真源（数据 + 口径 + 分档阈值），桌面�
 的内联表都由本脚本回写，改数据只改 JSON。
 
 行格式（v3.0 起）：
-    显卡：[型号, 平台, 3DMark分, 显存GB, 带宽GB/s, 功耗W, 年份, 厂商, 标签, 备注]
+    显卡：[型号, 平台, 3DMark分, 显存GB, 带宽GB/s, 功耗W, 年份, 厂商, 标签, 备注, 跑分日期]
     CPU ：[型号, 平台, 多核分, 单核分, 核心数, 功耗W, 年份, 厂商, 标签, 备注]
     AI  ：[型号, 类别, BF16算力, 显存GB, 带宽GB/s, 年份, 厂商, 标签, 备注]
 
@@ -47,7 +47,7 @@ def write(path, text):
 
 def load_rows():
     d = json.loads(read(JSON_PATH))
-    for key, n in (("gpu", 10), ("cpu", 10), ("ai", 9)):
+    for key, n in (("gpu", 11), ("cpu", 10), ("ai", 9)):
         for row in d[key]:
             if len(row) != n:
                 raise SystemExit("%s 行格式应为 %d 个字段，实际 %r" % (key, n, row))
@@ -72,8 +72,9 @@ def esc(s):
 
 def py_gpu(rows):
     body = "\n".join(
-        '    ("%s", "%s", %d, %g, %d, %d, %d, "%s", "%s", "%s"),'
-        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], r[7], esc(r[8]), esc(r[9]))
+        '    ("%s", "%s", %d, %g, %d, %d, %d, "%s", "%s", "%s", "%s"),'
+        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], r[7], esc(r[8]), esc(r[9]),
+           esc(r[10]))
         for r in rows)
     return "GPU = [\n%s\n]" % body
 
@@ -104,15 +105,16 @@ def py_src(rows):
 def dart_gpu(rows):
     # Hw(name, plat, score, st, mt, vram, bw, cores, tdp, year, brand, tag, note)
     body = "\n".join(
-        '  Hw("%s", "%s", %d, 0, 0, %g, %d, 0, %d, %d, "%s", "%s", "%s"),'
-        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], r[7], esc(r[8]), esc(r[9]))
+        '  Hw("%s", "%s", %d, 0, 0, %g, %d, 0, %d, %d, "%s", "%s", "%s", "%s"),'
+        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], r[7], esc(r[8]), esc(r[9]),
+           esc(r[10]))
         for r in rows)
     return "const List<Hw> kGpu = [\n%s\n];" % body
 
 
 def dart_cpu(rows):
     body = "\n".join(
-        '  Hw("%s", "%s", %d, %d, %d, 0, 0, %d, %d, %d, "%s", "%s", "%s"),'
+        '  Hw("%s", "%s", %d, %d, %d, 0, 0, %d, %d, %d, "%s", "%s", "%s", ""),'
         % (esc(r[0]), r[1], r[3], r[3], r[2], r[4], r[5], r[6], r[7], esc(r[8]), esc(r[9]))
         for r in rows)
     return "const List<Hw> kCpu = [\n%s\n];" % body
