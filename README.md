@@ -8,6 +8,14 @@
 
 ![桌面版 v2.0 至强分区](screenshots/desktop_v20_xeon.png)
 
+搜标签即可把常用至强从总榜里单独拎出来（31 款）：
+
+![常用至强](screenshots/desktop_v20_common.png)
+
+AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
+
+![AI 算力卡](screenshots/desktop_v20_ai.png)
+
 ## 功能
 
 - **四个分区**：显卡 GPU（120 款，含核显、老卡、中国特供）｜处理器 CPU（318 款，含常用至强与早年平台）｜至强 Xeon（224 款全量，含冷门型号）｜AI 算力卡（24 款，按 BF16 + 显存 + 带宽比较）

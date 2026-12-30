@@ -900,7 +900,7 @@ class App(tk.Tk):
     def refresh(self):
         self.rows_cache = self.rows()
         self.lab_count.config(text="%d 款" % len(self.rows_cache))
-        self.cv.yview_moveto(0)   # 换筛选/排序后回到列表顶部，避免停在缩短后的底部
+        self._jump_top = True     # 换分区/筛选/排序后回到列表顶部
         self.draw()
         self.draw_header()
         self.render_cmp()
@@ -954,6 +954,10 @@ class App(tk.Tk):
         rows = getattr(self, "rows_cache", [])
         total_h = max(len(rows) * ROW_H, 10)
         c.configure(scrollregion=(0, 0, w, total_h))
+        if getattr(self, "_jump_top", False):
+            self._jump_top = False
+            c.yview_moveto(0)
+            self.after_idle(lambda: self.cv.yview_moveto(0))
 
         if not rows:
             c.create_text(w // 2, 120, text="没有匹配的型号，换个关键词试试",
