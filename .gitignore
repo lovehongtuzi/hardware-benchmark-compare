@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+desktop/dist/
+desktop/build/
+
+# Flutter / Dart
+android/.dart_tool/
+android/.packages
+android/build/
+android/.flutter-plugins
+android/.flutter-plugins-dependencies
+android/pubspec.lock.bak
+android/.metadata
+android/**/*.iml
+android/.idea/
+
+# Android
+android/android/.gradle/
+android/android/local.properties
+android/android/app/debug/
+android/android/app/profile/
+android/android/app/release/
+android/android/.kotlin/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# 系统
+.DS_Store
+Thumbs.db
