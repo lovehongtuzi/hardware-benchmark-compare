@@ -40,26 +40,28 @@ def load_rows():
     d = json.loads(read(JSON_PATH))
     for key in ("gpu", "cpu"):
         for row in d[key]:
-            if len(row) != 5:
-                raise SystemExit("%s 行格式应为 [型号, 平台, 跑分, 年份, 厂商]：%r" % (key, row))
+            if len(row) != 6:
+                raise SystemExit("%s 行格式应为 [型号, 平台, 跑分, 年份, 厂商, 可信度]：%r" % (key, row))
             if row[1] not in d["platforms"]:
                 raise SystemExit("未知平台 %r（应为 %s）" % (row[1], d["platforms"]))
             if row[4] not in d["brands"]:
                 raise SystemExit("未知厂商 %r（应为 %s）" % (row[4], d["brands"]))
+            if row[5] not in d["conf_labels"]:
+                raise SystemExit("未知可信度 %r（应为 %s）" % (row[5], list(d["conf_labels"])))
     return d
 
 
 def py_table(var, rows):
     body = "\n".join(
-        '    ("%s", "%s", %d, %d, "%s"),' % tuple(row) for row in rows
+        '    ("%s", "%s", %d, %d, "%s", "%s"),' % tuple(row) for row in rows
     )
     return "%s = [\n%s\n]" % (var, body)
 
 
 def dart_table(var, rows):
     body = "\n".join(
-        '  Hw("%s", %s, %d, %d, "%s"),'
-        % (row[0], "true" if row[1] == "台式" else "false", row[2], row[3], row[4])
+        '  Hw("%s", %s, %d, %d, "%s", "%s"),'
+        % (row[0], "true" if row[1] == "台式" else "false", row[2], row[3], row[4], row[5])
         for row in rows
     )
     return "const List<Hw> %s = [\n%s\n];" % (var, body)

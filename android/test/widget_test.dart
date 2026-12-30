@@ -14,7 +14,11 @@ void main() {
       expect(h.score, greaterThan(0));
       expect(h.year, inInclusiveRange(2000, 2026));
       expect(['NVIDIA', 'AMD', 'Intel'], contains(h.brand));
+      expect(['A', 'B', 'C'], contains(h.conf));
     }
+    // 至强全系里跑分最高的那批只能标 C（公开单路数据稀少）
+    final xeons = kCpu.where((e) => e.name.startsWith('至强')).toList();
+    expect(xeons.length, greaterThanOrEqualTo(220));
   });
 
   test('跑分档位阈值', () {
