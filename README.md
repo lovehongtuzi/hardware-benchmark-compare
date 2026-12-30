@@ -4,7 +4,11 @@
 
 > 解决的问题：想知道「我这台 1060 6G 的台式机，比朋友的 4060 笔记本快多少？」「R7-6800H 和 i7-12700H 差几成？」——一般参数表只给你规格，不给你统一口径的性能。这个工具直接把 3DMark Time Spy 显卡分、Cinebench R23 多核分并到一张表里，按倍数关系看差距。
 
-![桌面版 GPU 页](screenshots/desktop_gpu_all.png)
+![桌面版 v1.5 GPU 页](screenshots/desktop_v15_gpu.png)
+
+只筛「C 估算」时的至强视图（一眼看清哪些数字只能用于量级判断）：
+
+![只显示 C 级](screenshots/desktop_v15_confC.png)
 
 ## 功能
 

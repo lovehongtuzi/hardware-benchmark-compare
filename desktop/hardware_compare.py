@@ -729,6 +729,7 @@ class App(tk.Tk):
     def refresh(self):
         self.rows_cache = self.rows()
         self.lab_count.config(text="%d 款" % len(self.rows_cache))
+        self.cv.yview_moveto(0)   # 换筛选/排序后回到列表顶部，避免停在缩短后的底部
         self.draw()
         self.draw_header()
         self.render_cmp()
@@ -740,7 +741,7 @@ class App(tk.Tk):
         x_tier = max(x_bar + 140, w - 212)
         bar_area = max(70, x_tier - 62 - x_bar)
         return (x_plat, x_bar, bar_area, x_bar + bar_area + 12, x_tier,
-                x_tier + 64, w - 28)
+                x_tier + 64, w - 12)
 
     def draw_header(self):
         c = self.hdr
@@ -756,7 +757,7 @@ class App(tk.Tk):
         c.create_text(x_score, HDR_H // 2, text="跑分", anchor="w", fill=MUT, font=f)
         c.create_text(x_tier, HDR_H // 2, text="档位", anchor="w", fill=MUT, font=f)
         c.create_text(x_conf, HDR_H // 2, text="可信", anchor="w", fill=MUT, font=f)
-        c.create_text(x_year, HDR_H // 2, text="年份", anchor="center", fill=MUT, font=f)
+        c.create_text(x_year, HDR_H // 2, text="年份", anchor="e", fill=MUT, font=f)
         c.create_line(0, HDR_H - 1, w, HDR_H - 1, fill=LINE)
 
     def draw(self):
@@ -836,7 +837,7 @@ class App(tk.Tk):
             c.create_text(x_conf + 15, mid, text=conf, fill="#ffffff",
                           font=("Microsoft YaHei UI", 8, "bold"))
 
-            c.create_text(x_year, mid, text=str(year), anchor="center", fill=MUT,
+            c.create_text(x_year, mid, text=str(year), anchor="e", fill=MUT,
                           font=self.f_sm)
 
     # ------------------------------------------------------------ 交互
