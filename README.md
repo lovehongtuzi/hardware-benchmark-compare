@@ -6,32 +6,41 @@
 
 | 要什么 | 直接点这里 |
 | --- | --- |
-| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.0-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.0/Hardware-Benchmark-Compare-v3.0-win64.exe) |
-| Android 安装包 | [Hardware-Benchmark-Compare-v3.0.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.0/Hardware-Benchmark-Compare-v3.0.apk) |
-| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.0-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.0/Hardware-Benchmark-Compare-v3.0-bundle.zip) |
+| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.1-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.1/Hardware-Benchmark-Compare-v3.1-win64.exe) |
+| Android 安装包 | [Hardware-Benchmark-Compare-v3.1.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.1/Hardware-Benchmark-Compare-v3.1.apk) |
+| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.1-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.1/Hardware-Benchmark-Compare-v3.1-bundle.zip) |
 | 只要源码 | 页面上方绿色 `代码` 按钮 → `下载 ZIP` |
 
-也可以在页面右侧 `Releases / 发行` 里点开 `v3.0`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
+也可以在页面右侧 `Releases / 发行` 里点开 `v3.1`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
 
 把**台式机显卡**和**笔记本显卡**、**台式 CPU** 和**移动 CPU**放在同一条跑分标尺上对比的小工具：桌面版（Windows / Python · Tkinter）和手机版（Android / Flutter）双端，数据同源。
 
 > 解决的问题：想知道「我这台 1060 6G 的台式机，比朋友的 4060 笔记本快多少？」「R7-6800H 和 i7-12700H 差几成？」——一般参数表只给你规格，不给你统一口径的性能。这个工具把 3DMark 显卡分（附带显存 / 带宽 / 功耗）和 PassMark CPU 单核、多核（附带核心数 / 功耗）并到一张表里，按倍数关系看差距。
 
-![桌面版 v3.0 显卡分区](screenshots/desktop_v30_gpu.png)
+![桌面版 v3.1 显卡分区](screenshots/desktop_v31_gpu.png)
 
 CPU 拆成两张榜，一张按单核成绩排、一张按多核成绩排，两张榜都同时给出单核、多核、核心数、功耗：
 
-![CPU 单核榜](screenshots/desktop_v30_cpu_st.png)
+![CPU 单核榜](screenshots/desktop_v31_cpu_st.png)
 
-![CPU 多核榜](screenshots/desktop_v30_cpu_mt.png)
+![CPU 多核榜](screenshots/desktop_v31_cpu_mt.png)
 
 AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 
-![AI 算力卡](screenshots/desktop_v30_ai.png)
+![AI 算力卡](screenshots/desktop_v31_ai.png)
 
 「数据来源」分区：每个站点拿了什么、口径差在哪、点名字直接打开——都在程序里：
 
-![数据来源](screenshots/desktop_v30_src.png)
+![数据来源](screenshots/desktop_v31_src.png)
+
+## v3.1 改了什么
+
+**显卡数据修订：Intel 全部 10 行改用 NotebookCheck 实测值，并删掉 1 条查不到来源的核显行。**
+
+- **查出并修掉一处排序错误**：Arc A770 记 6,310，居然排在同代 Arc A750（13,000）下面。原因是 A770 那行还是 v2.x 的旧值乘了统一系数，而 A750 是手填的实测值，两套口径混在一起。
+- **Intel 10 行全部按 NotebookCheck 的 3DMark Time Spy Graphics 实测重录**，备注写清样本数：A770 13,850（13,779–13,953，n=3）｜A750 12,476｜A580 10,656｜A380 3,915｜B580 14,650｜B570 12,627｜核显 140V 3,992（28W）｜核显 130V 2,666（2,413–2,877，n=4）｜Iris Xe 96EU 1,561（n=218）｜UHD 620 389（299–797，n=88）。
+- **删除**「核显 Arc 4 核（Ultra 200S）」1 行：公开来源查不到该核显的 Time Spy 实测，按不估算原则下架，显卡条数 120 → 119。
+- **数据来源页新增 NotebookCheck**（现共 9 个站点）：它是本表唯一能逐款给出样本数与 min/max 的 GPU 实测来源，后续可把全表逐步迁到这套值上。
 
 ## v3.0 改了什么
 
@@ -44,7 +53,7 @@ AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 
 ## 功能
 
-- **五个分区**：显卡 GPU（120 款）｜CPU 单核榜（125 款）｜CPU 多核榜（同一份数据）｜AI 算力卡（24 款）｜数据来源（8 个站点）
+- **五个分区**：显卡 GPU（119 款）｜CPU 单核榜（125 款）｜CPU 多核榜（同一份数据）｜AI 算力卡（24 款）｜数据来源（9 个站点）
 - **同尺混排**：台式和笔记本不分页，同一个榜单里按本榜主分排序
 - **跑分口径**：显卡 = 3DMark Time Spy 显卡分；CPU 多核 = PassMark CPU Mark，CPU 单核 = PassMark Thread Rating（均取自天梯排行榜 rank.6idc.com，与 PassMark 官方同口径）；AI 卡用 BF16 密集算力 + 显存 + 带宽
 - **规格列**：显卡列显存（GB）/ 带宽（GB/s）/ 功耗（W）；CPU 列核心数 / 功耗（W）
@@ -56,13 +65,13 @@ AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 - **倍数对比**：点最多 4 行，以第一行为基准显示 `2.35×`
 - **零依赖**：桌面版只用 Python 标准库 tkinter；手机版只依赖 Flutter SDK 本身
 
-收录规模：**120 款显卡** + **125 款 CPU**（其中 31 款常用至强）+ **24 款 AI 算力卡** + **8 个数据来源**。
+收录规模：**119 款显卡** + **125 款 CPU**（其中 31 款常用至强）+ **24 款 AI 算力卡** + **9 个数据来源**。
 
 ## 分区与标签怎么分
 
 | 分区 | 包含什么 | 标签规则 |
 | --- | --- | --- |
-| 显卡 GPU | 全部 120 条，含 GTX 500 系以来老卡、核显、5090D 等特供卡、3080 20G 魔改 | `老卡`（DX11 时代）｜`老卡·折算`（Fermi / HD 6000 系无 DX12，按规格折算，不能与实测混比）｜`中国特供`｜`魔改`｜`核显` |
+| 显卡 GPU | 全部 119 条，含 GTX 500 系以来老卡、核显、5090D 等特供卡、3080 20G 魔改 | `老卡`（DX11 时代）｜`老卡·折算`（Fermi / HD 6000 系无 DX12，按规格折算，不能与实测混比）｜`中国特供`｜`魔改`｜`核显` |
 | CPU 单核榜 / 多核榜 | 同一份 125 条：消费级 + 31 款常用至强 + 43 条早年平台 | `常用至强`（二手市场常见）｜`早年`（2018 年及更早的平台） |
 | AI 算力卡 | 24 条，字段不同：类别 / BF16 算力 / 显存 / 带宽 | 类别：`数据中心`｜`工作站`｜`特供`｜`消费卡` |
 | 数据来源 | 8 条，写明每个站拿了什么数据、口径差在哪 | —— |
