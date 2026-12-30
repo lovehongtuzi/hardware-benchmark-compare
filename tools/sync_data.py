@@ -2,16 +2,17 @@
 # -*- coding: utf-8 -*-
 """从 data/hardware.json 生成两个前端的内联数据表。
 
-data/hardware.json 是唯一的真源（数据 + 口径 + 档位阈值 + 可信度分级），
-桌面版 Python 和手机版 Dart 的内联表都由本脚本回写，改数据只改 JSON。
+data/hardware.json 是唯一真源（数据 + 口径 + 分档阈值），桌面版 Python 与手机版 Dart
+的内联表都由本脚本回写，改数据只改 JSON。
 
-行格式（v2.0 起）：
-    显卡 / CPU：[型号, 平台, 跑分, 年份, 厂商, 可信度, 标签, 备注]（CPU 第 9 位为单线程分 st）
-    AI 算力卡：[型号, 类别, BF16 算力, 显存GB, 带宽GB/s, 年份, 厂商, 可信度, 备注]
+行格式（v3.0 起）：
+    显卡：[型号, 平台, 3DMark分, 显存GB, 带宽GB/s, 功耗W, 年份, 厂商, 标签, 备注]
+    CPU ：[型号, 平台, 多核分, 单核分, 核心数, 功耗W, 年份, 厂商, 标签, 备注]
+    AI  ：[型号, 类别, BF16算力, 显存GB, 带宽GB/s, 年份, 厂商, 标签, 备注]
 
 用法：
     python3 tools/sync_data.py           # 写入两个源文件
-    python3 tools/sync_data.py --check    # 只检查是否与 JSON 一致（CI 用），不一致返回 1
+    python3 tools/sync_data.py --check   # 只检查是否与 JSON 一致（CI 用），不一致返回 1
 """
 import argparse
 import json
@@ -46,145 +47,137 @@ def write(path, text):
 
 def load_rows():
     d = json.loads(read(JSON_PATH))
-    for key, want in (("gpu", (8,)), ("cpu", (8, 9))):
+    for key, n in (("gpu", 10), ("cpu", 10), ("ai", 9)):
         for row in d[key]:
-            if len(row) not in want:
-                raise SystemExit("%s 行格式应为 [型号, 平台, 跑分, 年份, 厂商, 可信, 标签, 备注%s]：%r"
-                                 % (key, ", 单线程" if key == "cpu" else "", row))
-            if row[1] not in d["platforms"]:
-                raise SystemExit("未知平台 %r（应为 %s）" % (row[1], d["platforms"]))
-            if row[4] not in d["brands"]:
-                raise SystemExit("未知厂商 %r（应为 %s）" % (row[4], d["brands"]))
-            if row[5] not in d["conf_labels"]:
-                raise SystemExit("未知可信度 %r（应为 %s）" % (row[5], list(d["conf_labels"])))
-            if not isinstance(row[6], str) or not isinstance(row[7], str):
-                raise SystemExit("%s/%s: 标签与备注必须是字符串" % (key, row[0]))
-            if len(row) == 9 and not (isinstance(row[8], int) and row[8] > 0):
-                raise SystemExit("%s/%s: 单线程分必须是正整数" % (key, row[0]))
-    for row in d["ai"]:
-        if len(row) != 9:
-            raise SystemExit("ai 行格式应为 [型号, 类别, 算力, 显存, 带宽, 年份, 厂商, 可信, 备注]：%r"
-                             % (row,))
-        if row[6] not in d["brands"]:
-            raise SystemExit("ai/%s: 未知厂商 %r" % (row[0], row[6]))
-        if row[7] not in d["conf_labels"]:
-            raise SystemExit("ai/%s: 未知可信度 %r" % (row[0], row[7]))
+            if len(row) != n:
+                raise SystemExit("%s 行格式应为 %d 个字段，实际 %r" % (key, n, row))
+            if key == "ai":
+                if row[1] not in ("数据中心", "工作站", "特供", "消费卡"):
+                    raise SystemExit("未知类别 %r" % (row[1],))
+                if row[6] not in d["brands"]:
+                    raise SystemExit("ai/%s: 未知厂商 %r" % (row[0], row[6]))
+            else:
+                if row[1] not in d["platforms"]:
+                    raise SystemExit("未知平台 %r" % (row[1],))
+                if row[7] not in d["brands"]:
+                    raise SystemExit("%s/%s: 未知厂商 %r" % (key, row[0], row[7]))
+                if not isinstance(row[8], str) or not isinstance(row[9], str):
+                    raise SystemExit("%s/%s: 标签与备注必须是字符串" % (key, row[0]))
     return d
 
 
 def esc(s):
-    return s.replace('"', '\\"')
+    return s.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def py_table(var, rows):
+def py_gpu(rows):
     body = "\n".join(
-        '    ("%s", "%s", %d, %d, "%s", "%s", "%s", "%s"%s),'
-        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], esc(r[6]), esc(r[7]),
-           (", %d" % r[8]) if len(r) > 8 else "")
-        for r in rows
-    )
-    return "%s = [\n%s\n]" % (var, body)
+        '    ("%s", "%s", %d, %g, %d, %d, %d, "%s", "%s", "%s"),'
+        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], r[7], esc(r[8]), esc(r[9]))
+        for r in rows)
+    return "GPU = [\n%s\n]" % body
 
 
-def py_ai_table(rows):
+def py_cpu(rows):
     body = "\n".join(
-        '    ("%s", "%s", %d, %d, %d, %d, "%s", "%s", "%s"),'
-        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], r[7], esc(r[8]))
-        for r in rows
-    )
+        '    ("%s", "%s", %d, %d, %d, %d, %d, "%s", "%s", "%s"),'
+        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], r[7], esc(r[8]), esc(r[9]))
+        for r in rows)
+    return "CPU = [\n%s\n]" % body
+
+
+def py_ai(rows):
+    body = "\n".join(
+        '    ("%s", "%s", %g, %d, %d, %d, "%s", "%s", "%s"),'
+        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], esc(r[7]), esc(r[8]))
+        for r in rows)
     return "AI = [\n%s\n]" % body
 
 
-def dart_table(var, rows):
+def py_src(rows):
     body = "\n".join(
-        '  Hw("%s", %s, %d, %d, "%s", "%s", "%s", "%s"%s),'
-        % (esc(r[0]), "true" if r[1] == "台式" else "false", r[2], r[3], r[4], r[5],
-           esc(r[6]), esc(r[7]), (", %d" % r[8]) if len(r) > 8 else "")
-        for r in rows
-    )
-    return "const List<Hw> %s = [\n%s\n];" % (var, body)
-
-
-def dart_ai_table(rows):
-    body = "\n".join(
-        '  AiHw("%s", "%s", %d, %d, %d, %d, "%s", "%s", "%s"),'
-        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], r[7], esc(r[8]))
-        for r in rows
-    )
-    return "const List<AiHw> kAi = [\n%s\n];" % body
-
-
-def py_src_table(sources):
-    body = "\n".join(
-        '    ("%s", "%s", "%s", "%s"),'
-        % (esc(x["name"]), esc(x["url"]), esc(x["what"]), esc(x["note"]))
-        for x in sources
-    )
+        '    ("%s", "%s", "%s", "%s"),' % (esc(r[0]), esc(r[1]), esc(r[2]), esc(r[3]))
+        for r in rows)
     return "SOURCES = [\n%s\n]" % body
 
 
-def dart_src_table(sources):
+def dart_gpu(rows):
+    # Hw(name, plat, score, st, mt, vram, bw, cores, tdp, year, brand, tag, note)
     body = "\n".join(
-        '  HwSrc("%s", "%s", "%s", "%s"),'
-        % (esc(x["name"]), esc(x["url"]), esc(x["what"]), esc(x["note"]))
-        for x in sources
-    )
+        '  Hw("%s", "%s", %d, 0, 0, %g, %d, 0, %d, %d, "%s", "%s", "%s"),'
+        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], r[7], esc(r[8]), esc(r[9]))
+        for r in rows)
+    return "const List<Hw> kGpu = [\n%s\n];" % body
+
+
+def dart_cpu(rows):
+    body = "\n".join(
+        '  Hw("%s", "%s", %d, %d, %d, 0, 0, %d, %d, %d, "%s", "%s", "%s"),'
+        % (esc(r[0]), r[1], r[3], r[3], r[2], r[4], r[5], r[6], r[7], esc(r[8]), esc(r[9]))
+        for r in rows)
+    return "const List<Hw> kCpu = [\n%s\n];" % body
+
+
+def dart_ai(rows):
+    body = "\n".join(
+        '  AiHw("%s", "%s", %g, %d, %d, %d, "%s", "%s"),'
+        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], r[6], esc(r[8]))
+        for r in rows)
+    return "const List<AiHw> kAi = [\n%s\n];" % body
+
+
+def dart_src(rows):
+    body = "\n".join(
+        '  HwSrc("%s", "%s", "%s", "%s"),' % (esc(r[0]), esc(r[1]), esc(r[2]), esc(r[3]))
+        for r in rows)
     return "const List<HwSrc> kSources = [\n%s\n];" % body
+
+
+def patch(text, regex, repl, path, label):
+    new, n = regex.subn(lambda m: repl, text)
+    if n != 1:
+        raise SystemExit("%s: 未找到 %s 内联表（找到 %d 处）" % (path, label, n))
+    return new
 
 
 def build():
     d = load_rows()
-    py_src = read(PY_PATH)
-    dart_src = read(DART_PATH)
-    new_py = PY_GPU.sub(lambda m: py_table("GPU", d["gpu"]), py_src, count=1)
-    new_py = PY_CPU.sub(lambda m: py_table("CPU", d["cpu"]), new_py, count=1)
-    new_py = PY_AI.sub(lambda m: py_ai_table(d["ai"]), new_py, count=1)
-    new_py = PY_SRC.sub(lambda m: py_src_table(d["sources"]), new_py, count=1)
-    new_dart = DART_GPU.sub(lambda m: dart_table("kGpu", d["gpu"]), dart_src, count=1)
-    new_dart = DART_CPU.sub(lambda m: dart_table("kCpu", d["cpu"]), new_dart, count=1)
-    new_dart = DART_AI.sub(lambda m: dart_ai_table(d["ai"]), new_dart, count=1)
-    new_dart = DART_SRC.sub(lambda m: dart_src_table(d["sources"]), new_dart, count=1)
-    for token in ("GPU = [", "CPU = [", "AI = [", "SOURCES = ["):
-        if token not in new_py:
-            raise SystemExit("桌面版 Python 数据表定位失败（缺 %s），检查 %s" % (token, PY_PATH))
-    for token in ("kGpu", "kCpu", "kAi", "kSources"):
-        if token not in new_dart:
-            raise SystemExit("手机版 Dart 数据表定位失败（缺 %s），检查 %s" % (token, DART_PATH))
-    # 替换必须真的写入数据（防止正则没命中却静默通过）
-    expects = [
-        (new_py, py_table("GPU", d["gpu"]), "桌面显卡表"),
-        (new_py, py_table("CPU", d["cpu"]), "桌面上处理器表"),
-        (new_py, py_ai_table(d["ai"]), "桌面 AI 表"),
-        (new_dart, dart_table("kGpu", d["gpu"]), "手机显卡表"),
-        (new_dart, dart_table("kCpu", d["cpu"]), "手机处理器表"),
-        (new_dart, dart_ai_table(d["ai"]), "手机 AI 表"),
-        (new_py, py_src_table(d["sources"]), "桌面来源表"),
-        (new_dart, dart_src_table(d["sources"]), "手机来源表"),
-    ]
-    for src, expect, name in expects:
-        if expect not in src:
-            raise SystemExit("%s未写入（数据表块可能格式不符），请检查占位列表" % name)
-    return (PY_PATH, py_src, new_py), (DART_PATH, dart_src, new_dart)
+    py = read(PY_PATH)
+    py = patch(py, PY_GPU, py_gpu(d["gpu"]), PY_PATH, "GPU")
+    py = patch(py, PY_CPU, py_cpu(d["cpu"]), PY_PATH, "CPU")
+    py = patch(py, PY_AI, py_ai(d["ai"]), PY_PATH, "AI")
+    py = patch(py, PY_SRC, py_src(d["sources"]), PY_PATH, "SOURCES")
+
+    dart = read(DART_PATH)
+    dart = patch(dart, DART_GPU, dart_gpu(d["gpu"]), DART_PATH, "kGpu")
+    dart = patch(dart, DART_CPU, dart_cpu(d["cpu"]), DART_PATH, "kCpu")
+    dart = patch(dart, DART_AI, dart_ai(d["ai"]), DART_PATH, "kAi")
+    dart = patch(dart, DART_SRC, dart_src(d["sources"]), DART_PATH, "kSources")
+    return py, dart
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="只校验，不写文件")
+    ap.add_argument("--check", action="store_true", help="只检查是否与 JSON 一致")
     args = ap.parse_args()
 
-    stale = []
-    for path, old, new in build():
-        if old != new:
-            stale.append(os.path.relpath(path, ROOT))
-            if not args.check:
-                write(path, new)
+    py_new, dart_new = build()
     if args.check:
-        if stale:
-            print("与 data/hardware.json 不一致：%s" % ", ".join(stale))
+        bad = []
+        if read(PY_PATH) != py_new:
+            bad.append(os.path.relpath(PY_PATH, ROOT))
+        if read(DART_PATH) != dart_new:
+            bad.append(os.path.relpath(DART_PATH, ROOT))
+        if bad:
+            print("与 JSON 不一致：%s（跑一次 tools/sync_data.py 即可）" % ", ".join(bad))
             return 1
-        print("两个前端的数据表都与 data/hardware.json 一致")
+        print("一致：桌面与安卓内联表均与 data/hardware.json 同步")
         return 0
-    print("已同步：%s" % (", ".join(stale) if stale else "无需改动"))
+
+    write(PY_PATH, py_new)
+    write(DART_PATH, dart_new)
+    print("已写入 %s" % os.path.relpath(PY_PATH, ROOT))
+    print("已写入 %s" % os.path.relpath(DART_PATH, ROOT))
     return 0
 
 
