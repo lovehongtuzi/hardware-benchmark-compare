@@ -1,11 +1,12 @@
 # 跑分口径与数据来源
 
-## 三套口径（v2.1）
+## 三套口径（v2.2）
 
 | 类别 | 基准 | 字段 | 说明 |
 | --- | --- | --- | --- |
 | 显卡 | 3DMark Time Spy · Graphics Score | `score` | 只取显卡分，不用总分，避免 CPU 强弱干扰 |
 | CPU | **PassMark CPU Mark · Multi Thread** | `score` | 多核综合分；取自天梯排行榜，与 PassMark 官方同口径 |
+| CPU 单核 | **PassMark · Single Thread Rating** | `st` | 单线程分；取自 PassMark 官方 singleThread 榜，决定游戏与日常响应 |
 | AI 算力卡 | BF16 / FP16 张量密集算力（Dense） | `tflops` + `vram` + `bw` | 不看 3DMark；大模型能不能跑看显存，跑多快看算力与带宽 |
 
 ## 数据来源（程序里也有这一页）
@@ -14,6 +15,7 @@
 | --- | --- | --- | --- |
 | 天梯排行榜 · CPU | https://rank.6idc.com/cpu/ | CPU 总跑分、单线程、核心线程、TDP（5,389 款） | **本表 CPU 分数主来源**；它的「总跑分」就是 PassMark CPU Mark |
 | PassMark 官方 | https://www.cpubenchmark.net/high_end_cpus.html | CPU Mark 官方库（4,500+ 款） | 用于交叉核对；两源差 >8% 的行在备注写官方值 |
+| PassMark 单线程榜 | https://www.cpubenchmark.net/singleThread.html | 单线程评分（5,400+ 款） | **本表「单核」列口径** |
 | 天梯排行榜 · 显卡 | https://rank.6idc.com/gpu/ | 显卡 G3D 跑分（2,836 款） | 只用于核对排序，不作为本表分数 |
 | 3DMark 结果库 | https://www.3dmark.com/ | Time Spy 显卡分 | 本表显卡分数口径 |
 | TechPowerUp GPU 数据库 | https://www.techpowerup.com/gpu-specs/ | 显存/带宽/核心/TDP | 核对笔记本版与特供版规格 |
@@ -31,6 +33,23 @@ v2.1 的处理：
 2. 6idc 未收录的型号退回 PassMark 官方值；两源都缺的（本版只有 1 条）按相邻档位比例换算并标 C；
 3. 两源差异超过 8% 的行，备注里写出官方值，例如 `至强 Silver 4416+` 一类样本噪声大的条目；
 4. 至强只保留 31 款二手市场常用型号，其余 193 条冷门至强整行删除（理由见 README）。
+
+### v2.2：补上「单核」，并重定档位阈值
+
+只给多核总分会被误读：PassMark 的 CPU Mark 是**多核吞吐**，12 核的 2014 年至强能和 2020 年的 8 核移动 U 打成平手。三行实测（6idc 与 PassMark 官方互差 ≤2%）：
+
+| 型号 | 总分 | 单核 | 官方对照 |
+| --- | --- | --- | --- |
+| 至强 E5-2680 v3 | 14,909 | 1,794 | 6idc 14,909 / PassMark 14,731 |
+| 锐龙 7 1700 | 14,798 | 1,996 | 6idc 14,798 / PassMark 14,718 |
+| i7-10875H | 14,618 | 2,677 | 6idc 14,618 / PassMark 14,332 |
+
+处理：
+
+1. 每条 CPU 在 JSON 里追加第 9 位 `st`（PassMark Thread Rating），桌面版右侧多一列「单核」，手机版在分数后面显示「单核 xxxx」；
+2. 单核按「型号族 + 厂商」匹配，避免短型号撞车（如 `i3-2100` 命中 `Samsung Exynos 2100`），并强制 `st < score`，不符即报错；
+3. 档位阈值改为 5000 / 12000 / 22000 / 33000 / 48000（原 7000 / 15000 / 25000 / 38000 / 52000 会把 14,909 判成「中低」，看着别扭）；125 条分布为 20 / 39 / 29 / 16 / 9 / 12；
+4. 口径不变，仍是 PassMark：总分看能跑满全部核心的活（渲染、压缩、虚拟机），单核看游戏、桌面响应。
 
 ### 为什么显卡不用 PassMark G3D
 

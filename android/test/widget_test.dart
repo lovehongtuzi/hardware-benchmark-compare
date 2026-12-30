@@ -55,10 +55,17 @@ void main() {
     expect(tierOf(true, 5700), '入门'); // GTX 1060 6G
     expect(tierOf(true, 13500), '中端'); // RTX 4060
     expect(tierOf(true, 58000), '旗舰'); // RTX 5090
-    expect(tierOf(false, 5900), '入门'); // 至强 E3-1225 v5
+    expect(tierOf(false, 5900), '中低'); // 至强 E3-1225 v5
     expect(tierOf(false, 19445), '中端'); // i5-12400F
     expect(tierOf(false, 26312), '中高'); // R7-5700X3D
     expect(tierOf(false, 70128), '旗舰'); // R9-9950X3D
+    expect(tierOf(false, 14909), '中端'); // 至强 E5-2680 v3
+  });
+
+  test('CPU 都带单线程分', () {
+    expect(kCpu.every((e) => e.st > 0), isTrue);
+    expect(kCpu.every((e) => e.st < e.score), isTrue);
+    expect(kGpu.every((e) => e.st == 0), isTrue);
   });
 
   test('台式与笔记本同尺排序', () {

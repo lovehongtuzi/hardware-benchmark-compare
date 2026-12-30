@@ -6,7 +6,7 @@ data/hardware.json 是唯一的真源（数据 + 口径 + 档位阈值 + 可信�
 桌面版 Python 和手机版 Dart 的内联表都由本脚本回写，改数据只改 JSON。
 
 行格式（v2.0 起）：
-    显卡 / CPU：[型号, 平台, 跑分, 年份, 厂商, 可信度, 标签, 备注]
+    显卡 / CPU：[型号, 平台, 跑分, 年份, 厂商, 可信度, 标签, 备注]（CPU 第 9 位为单线程分 st）
     AI 算力卡：[型号, 类别, BF16 算力, 显存GB, 带宽GB/s, 年份, 厂商, 可信度, 备注]
 
 用法：
@@ -46,11 +46,11 @@ def write(path, text):
 
 def load_rows():
     d = json.loads(read(JSON_PATH))
-    for key in ("gpu", "cpu"):
+    for key, want in (("gpu", (8,)), ("cpu", (8, 9))):
         for row in d[key]:
-            if len(row) != 8:
-                raise SystemExit("%s 行格式应为 [型号, 平台, 跑分, 年份, 厂商, 可信, 标签, 备注]：%r"
-                                 % (key, row))
+            if len(row) not in want:
+                raise SystemExit("%s 行格式应为 [型号, 平台, 跑分, 年份, 厂商, 可信, 标签, 备注%s]：%r"
+                                 % (key, ", 单线程" if key == "cpu" else "", row))
             if row[1] not in d["platforms"]:
                 raise SystemExit("未知平台 %r（应为 %s）" % (row[1], d["platforms"]))
             if row[4] not in d["brands"]:
@@ -59,6 +59,8 @@ def load_rows():
                 raise SystemExit("未知可信度 %r（应为 %s）" % (row[5], list(d["conf_labels"])))
             if not isinstance(row[6], str) or not isinstance(row[7], str):
                 raise SystemExit("%s/%s: 标签与备注必须是字符串" % (key, row[0]))
+            if len(row) == 9 and not (isinstance(row[8], int) and row[8] > 0):
+                raise SystemExit("%s/%s: 单线程分必须是正整数" % (key, row[0]))
     for row in d["ai"]:
         if len(row) != 9:
             raise SystemExit("ai 行格式应为 [型号, 类别, 算力, 显存, 带宽, 年份, 厂商, 可信, 备注]：%r"
@@ -76,8 +78,9 @@ def esc(s):
 
 def py_table(var, rows):
     body = "\n".join(
-        '    ("%s", "%s", %d, %d, "%s", "%s", "%s", "%s"),'
-        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], esc(r[6]), esc(r[7]))
+        '    ("%s", "%s", %d, %d, "%s", "%s", "%s", "%s"%s),'
+        % (esc(r[0]), r[1], r[2], r[3], r[4], r[5], esc(r[6]), esc(r[7]),
+           (", %d" % r[8]) if len(r) > 8 else "")
         for r in rows
     )
     return "%s = [\n%s\n]" % (var, body)
@@ -94,9 +97,9 @@ def py_ai_table(rows):
 
 def dart_table(var, rows):
     body = "\n".join(
-        '  Hw("%s", %s, %d, %d, "%s", "%s", "%s", "%s"),'
+        '  Hw("%s", %s, %d, %d, "%s", "%s", "%s", "%s"%s),'
         % (esc(r[0]), "true" if r[1] == "台式" else "false", r[2], r[3], r[4], r[5],
-           esc(r[6]), esc(r[7]))
+           esc(r[6]), esc(r[7]), (", %d" % r[8]) if len(r) > 8 else "")
         for r in rows
     )
     return "const List<Hw> %s = [\n%s\n];" % (var, body)

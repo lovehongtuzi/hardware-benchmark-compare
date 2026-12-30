@@ -40,7 +40,13 @@ def main():
         if len(rows) < 20:
             fails.append("%s: 数据太少（%d 条），疑似解析失败" % (kind, len(rows)))
 
-        for name, plat, score, year, brand, conf, tag, note in rows:
+        for row in rows:
+            name, plat, score, year, brand, conf, tag, note = row[:8]
+            st = row[8] if len(row) > 8 else 0
+            if kind == "cpu" and not (isinstance(st, int) and st > 0):
+                fails.append("cpu/%s: 缺单线程分" % name)
+            if kind == "cpu" and st >= score:
+                fails.append("cpu/%s: 单线程分 %r 不应大于总分 %r" % (name, st, score))
             if score <= 0:
                 fails.append("%s/%s: 跑分必须为正数，实际 %r" % (kind, name, score))
             if not (2000 <= year <= 2026):
