@@ -45,7 +45,7 @@ const Map<String, Color> kAiKindColor = {
   "消费卡": Color(0xFF7B8698),
 };
 
-const List<int> kTierGpu = [0, 4000, 9000, 17000, 27000, 40000, 52000];
+const List<int> kTierGpu = [0, 4000, 9000, 15000, 21000, 30000, 36000];
 const List<int> kTierSt = [0, 1500, 2300, 3100, 4000, 4500, 4800];
 const List<int> kTierMt = [0, 5000, 10000, 18000, 30000, 45000, 60000];
 const List<String> kTierNames = [

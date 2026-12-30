@@ -67,9 +67,11 @@ void main() {
 
   test('跑分档位阈值', () {
     expect(tierOf('gpu', 400), '集显/偏低');
-    expect(tierOf('gpu', 5700), '入门'); // GTX 1060 6G
-    expect(tierOf('gpu', 13500), '中端'); // RTX 4060 级
-    expect(tierOf('gpu', 47000), '旗舰'); // RTX 5090
+    expect(tierOf('gpu', 5058), '入门'); // GTX 980 Ti 实测
+    expect(tierOf('gpu', 7631), '入门'); // RTX 2060 实测
+    expect(tierOf('gpu', 13595), '中低'); // RTX 4060 Ti
+    expect(tierOf('gpu', 18157), '中端'); // RTX 4070 实测
+    expect(tierOf('gpu', 49846), '旗舰'); // RTX 5090 实测
     expect(tierOf('cpu_st', 1412), '集显/偏低'); // i3-2100
     expect(tierOf('cpu_st', 3475), '中端'); // i5-12400F
     expect(tierOf('cpu_mt', 5948), '入门'); // 至强 E3-1225 v5
