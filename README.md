@@ -6,32 +6,60 @@
 
 | 要什么 | 直接点这里 |
 | --- | --- |
-| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.5-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.5/Hardware-Benchmark-Compare-v3.5-win64.exe) |
-| Android 安装包 | [Hardware-Benchmark-Compare-v3.5.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.5/Hardware-Benchmark-Compare-v3.5.apk) |
-| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.5-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.5/Hardware-Benchmark-Compare-v3.5-bundle.zip) |
+| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.6-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.6/Hardware-Benchmark-Compare-v3.6-win64.exe) |
+| Android 安装包 | [Hardware-Benchmark-Compare-v3.6.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.6/Hardware-Benchmark-Compare-v3.6.apk) |
+| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.6-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.6/Hardware-Benchmark-Compare-v3.6-bundle.zip) |
 | 只要源码 | 页面上方绿色 `代码` 按钮 → `下载 ZIP` |
 
-也可以在页面右侧 `Releases / 发行` 里点开 `v3.5`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
+也可以在页面右侧 `Releases / 发行` 里点开 `v3.6`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
 
 把**台式机显卡**和**笔记本显卡**、**台式 CPU** 和**移动 CPU**放在同一条跑分标尺上对比的小工具：桌面版（Windows / Python · Tkinter）和手机版（Android / Flutter）双端，数据同源。
 
 > 解决的问题：想知道「我这台 1060 6G 的台式机，比朋友的 4060 笔记本快多少？」「R7-6800H 和 i7-12700H 差几成？」——一般参数表只给你规格，不给你统一口径的性能。这个工具把 3DMark 显卡分（附带显存 / 带宽 / 功耗）和 PassMark CPU 单核、多核（附带核心数 / 功耗）并到一张表里，按倍数关系看差距。
 
-![桌面版 v3.5 显卡分区](screenshots/desktop_v35_gpu.png)
+![桌面版 v3.6 显卡分区](screenshots/desktop_v36_gpu.png)
 
 CPU 拆成两张榜，一张按单核成绩排、一张按多核成绩排，两张榜都同时给出单核、多核、核心数、功耗：
 
-![CPU 单核榜](screenshots/desktop_v35_cpu_st.png)
+![CPU 单核榜](screenshots/desktop_v36_cpu_st.png)
 
-![CPU 多核榜](screenshots/desktop_v35_cpu_mt.png)
+![CPU 多核榜](screenshots/desktop_v36_cpu_mt.png)
 
 AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 
-![AI 算力卡](screenshots/desktop_v35_ai.png)
+![AI 算力卡](screenshots/desktop_v36_ai.png)
 
 「数据来源」分区：每个站点拿了什么、口径差在哪、点名字直接打开——都在程序里：
 
-![数据来源](screenshots/desktop_v35_src.png)
+![数据来源](screenshots/desktop_v36_src.png)
+
+## v3.6 改了什么
+
+**表底 8 条「待定」显卡补录 7 条实测分，删掉打不开的 NotebookCheck 来源。**
+
+- 补录分数全部是 3DMark Time Spy **显卡分（Graphics Score）**原始值，来源链接与异源差异逐条写在备注里：
+
+| 型号 | 显卡分 | 来源 |
+| --- | ---: | --- |
+| RTX 3080 20G 魔改 | 17,386 | B站实测视频（显卡分画面；另一视频 17,084 旁证） |
+| R9 290X | 4,283 | 3DMark 官方结果库 /spy/64522 |
+| GTX 780 Ti | 3,029 | ComputerBase 2025-08 同尺实测榜 |
+| GTX 1060 3G 笔记本 | 4,052 | 3DMark 官方库 /spy/1320859（3GB 单样本，备注标明） |
+| GTX 580 | 850 | 3DMark 官方库 /spy/2015292 |
+| GTX 570 | 487 | 3DMark 官方库 /spy/8478789 |
+| GTX 950M | 994 | 3DMark 官方库 /spy/29809640 |
+
+- **HD 6970 仍标待定**：它是 Cayman 老架构，只支持 DX11 Feature Level 11_0，跑不了要求 DX12 的 Time Spy；官方库和 HWBOT 都没有提交，Fire Strike 等其他测试口径不同，不能拿来顶替。
+- **来源页删 1 增 2（共 12 条）**：NotebookCheck GPU 数据库链接实测 404 且 v3.4 起已无数据行引用，按「进不去就删掉」移除；新增 ComputerBase Time Spy 实测榜与哔哩哔哩实测视频两个来源。
+- 顺带修正 5 个规格字段：GTX 580（1.5GB / 192 GB/s）、GTX 570（1.25GB / 152 GB/s）、GTX 1060 3G 笔记本（3GB）、RTX 3080 20G 魔改（20GB）、GTX 780（3GB），均按 TechPowerUp / NVIDIA 官方规格页与 3DMark 结果页更正。
+
+补录后的表底（GTX 950M / 580 / 570 已出分，HD 6970 是唯一待定行）：
+
+![v3.6 表底补录与唯一待定行](screenshots/desktop_v36_pending.png)
+
+中段补录行（GTX 1060 3G 笔记本 4,052、GTX 780 Ti 3,029；GTX 780 显存同步更正为 3G）：
+
+![v3.6 中段补录行](screenshots/desktop_v36_mid.png)
 
 ## v3.5 改了什么
 

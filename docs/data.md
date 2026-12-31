@@ -16,13 +16,18 @@ v2.x 的 `conf`（可信度 A/B/C）字段在 v3.0 全部删除：分数要么�
 | --- | --- | --- | --- |
 | 天梯排行榜 · CPU | https://rank.6idc.com/cpu/ | 多核分、单核分、核心数、TDP（5,389 款） | **本表 CPU 四列主来源**；多核分即 PassMark CPU Mark 口径 |
 | PassMark 官方 CPU 库 | https://www.cpubenchmark.net/high_end_cpus.html | CPU Mark 官方值（4,500+ 款） | 交叉核对；两源差 >8% 的行在备注写官方值 |
+| TopCPU 显卡排行榜 · 3DMark Time Spy | https://www.topcpu.net/gpu-r/3dmark-time-spy | Time Spy 显卡分（627 款，含桌面/笔记本/核显/专业卡） | **v3.4 起显卡分主来源**；取数快照日 2026-12-30；v3.6 起该榜未收录的少数行改用下表例外来源，逐行备注 |
 | PassMark 官方单线程榜 | https://www.cpubenchmark.net/singleThread.html | Thread Rating（5,400+ 款） | **单核列口径** |
-| chiptier 桌面天梯榜 | https://www.chiptier.com/gpu/ | 3DMark TimeSpy 显卡分（83 款桌面卡，2026-11-09） | **v3.2 起桌面 NVIDIA/AMD 显卡分的主来源**；按原始分录入，不做任何整体缩放 |
+| 榜单革命 · 桌面显卡天梯榜 | https://www.chiptier.com/gpu/ | 3DMark TimeSpy 显卡分（83 款桌面卡，2026-11-09） | v3.2 主来源，v3.4 起保留作交叉核对 |
 | 天梯排行榜 · 显卡 | https://rank.6idc.com/gpu/ | 显存/位宽/频率/TDP 规格（2,836 款） | 显卡四列规格来源；其 3DMark Steel Nomad 用于排序核对 |
-| 3DMark 结果库 | https://www.3dmark.com/ | Time Spy 显卡分 | **本表显卡跑分口径** |
-| TechPowerUp GPU 数据库 | https://www.techpowerup.com/gpu-specs/ | 官方位宽 / 等效速率 / TDP | 笔记本与特供版带宽逐款校正 |
+| 3DMark 官方结果库 | https://www.3dmark.com/ | 逐条 Time Spy 结果页（Graphics Score、显存、测试平台） | **本表显卡跑分口径**；v3.6 起补录 R9 290X / GTX 580 / GTX 570 / GTX 950M / GTX 1060 3G 笔记本，只取 Graphics Score，不拿总分顶替 |
+| TechPowerUp GPU 数据库 | https://www.techpowerup.com/gpu-specs/ | 官方位宽 / 等效速率 / TDP / 显存 | 笔记本与特供版带宽逐款校正；v3.6 修正 GTX 580/570 显存与带宽 |
 | NVIDIA / AMD / Intel 官方 | https://www.nvidia.cn/geforce/graphics-cards/ | 官方显存、功耗 | 5090D / 5090D V2 / 4090D 按官方规格核对 |
 | 华为昇腾 | https://www.hiascend.com/ | 910B 等参数 | 国产卡无统一公开基准，取厂商口径 |
+| ComputerBase · 3DMark Time Spy 实测榜 | https://www.computerbase.de/artikel/grafikkarten/3dmark-time-spy-benchmark.88185/ | 110+ 款显卡同尺编辑实测 Graphics Score（2025-08 更新） | v3.6 补录 GTX 780 Ti 3,029；该榜明确只录显卡分 |
+| 哔哩哔哩 · UP 主实测视频 | https://www.bilibili.com/ | 视频画面中的 Time Spy 显卡分（按 BV 号核验） | v3.6 补录 RTX 3080 20G 魔改 17,386（BV1LbHHzbE1j），旁证 BV1SzEgz3E9f；媒体转引常把总分误当显卡分，已在备注区分 |
+
+> **已下线来源**：NotebookCheck GPU 数据库（`https://www.notebookcheck.net/GPU-Benchmarks.100.0.html`）自 v3.6 起从程序来源页删除——2026-12-31 在用户台式机中国网络实测返回 **404**（云主机直连为 403 反爬），且 v3.4 起显卡分已全部迁到 topcpu 及上述例外来源，没有任何数据行再引用它。v3.1–v3.3 曾用该站的 Intel 10 行实测与笔记本均值，历史记录保留在下文。
 
 ## 带宽怎么算
 
@@ -124,6 +129,33 @@ v3.2 的处理：**废掉统一系数，桌面 NVIDIA/AMD 55 行直接写 3DMark
 - 显卡分档阈值随分布重设：`[0,4000,9000,15000,21000,30000,36000]`（旧阈值按被压低 24% 的分布定的）。
 
 已知残留问题：`RX 6600`、`RX 9060`（非 XT）、`RTX 3080 20G 魔改`、Vega / R9 / 老 GTX 系仍是量级值，等有公开实测再逐行替换。
+
+### v3.6：8 条待定补录 7 条，删除打不开的 NotebookCheck 来源
+
+起因：用户反馈「数据来源」页第 3 条 NotebookCheck GPU 数据库链接进不去（2026-12-31 在台式机中国网络带浏览器 UA 实测 **404 Not Found**，云主机 curl 为 403 反爬），要求删除；同时要求表底 8 条「待定」显卡去 B 站等公开源找跑分。铁律不变：只录 **3DMark Time Spy 显卡分（Graphics Score）原始值**，不折算、不拿总分/Extreme/Fire Strike 顶替、不拿近邻型号顶替。
+
+| 型号 | 录入显卡分 | 来源（可核验） | 关键口径与异源说明 |
+| --- | ---: | --- | --- |
+| RTX 3080 20G 魔改 | **17,386** | B站 `BV1LbHHzbE1j`（UP「显卡少女楹楹子」，风魄 RTX 3080 20GB + R9 9800X3D，约 07:10 结果页红框「显卡分数 17 386」） | 同屏仪表总分 17,036、CPU 分 15,295；另一 B 站视频 `BV1SzEgz3E9f`（水歌调头，弱 CPU 平台）显卡分 17,084、总分仅 14,481。多家媒体（ixbt、快科技等）转引的「17,036」经画面核实是**总分**，不是显卡分，本表不采用为显卡分。两视频不做平均，取专门评测、平台更强的 17,386 |
+| R9 290X | **4,283** | 3DMark 官方结果库 `https://www.3dmark.com/spy/64522`（2016-07-16，i5-3570K + Asus，4,096MB，Valid） | 同页总分 4,177、CPU 3,665；异条 `/spy/62482`（E5-2686 v3）显卡分 4,189，取样本更早、平台更典型的主条 |
+| GTX 780 Ti | **3,029** | ComputerBase 2025-08-26 更新的 110+ 款 Time Spy 实测榜 `https://www.computerbase.de/artikel/grafikkarten/3dmark-time-spy-benchmark.88185/` | 该榜明确取 Graphics Score；同榜 GTX 780 为 2,595、GTX 970 为 3,441。3DMark 官方库无标准 Time Spy 有效分（`/spy/19563583` 是 Time Spy **Extreme** 且图形分 0、失败），HWBOT 无 TS 条目，故用同尺媒体实测 |
+| GTX 1060 3G 笔记本 | **4,052** | 3DMark 官方库 `https://www.3dmark.com/spy/1320859`（2017-03-06，Clevo/Aftershock P65xHP + i7-7700HQ，显存 **3,072MB**，Valid） | 同页型号直方图显示移动版 1060 总分主力桶 3,600–4,499（17,055 条），4,052 不异常；但移动版 GTX 1060 官方规格只有 6GB，此 3GB Notebook 提交属 MXM/特殊机型个例，**单样本**，备注已标明 |
+| GTX 580 | **850** | 3DMark 官方库 `https://www.3dmark.com/spy/2015292`（2017-07-03，i7-3820 + MSI，1,536MB，Valid） | 总分 962、CPU 3,891。异源差异大：中关村在线转 WCCFtech 索泰 580 图形分 786（`m.zol.com.cn/article/6460205.html`）、HWBOT 提交 1,062（`esports.hwbot.org/hardware/videocard/geforce_gtx_580/`）；取 3DMark 官方库单条，异源写进备注 |
+| GTX 570 | **487** | 3DMark 官方库 `https://www.3dmark.com/spy/8478789`（2019-09-09，i5-4440 + EVGA，1,280MB，Valid） | 总分 554、CPU 2,537 |
+| GTX 950M | **994** | 3DMark 官方库 `https://www.3dmark.com/spy/29809640`（2022-08-03，i7-4710MQ + 神舟 CW65S/Clevo，2,048MB，Valid） | 总分 1,105、CPU 3,030；NotebookCheck.info 镜像同型 MSI PE60 2QD 另载 971，互差约 2% |
+| HD 6970 | **仍待定（0）** | 无可用 Time Spy 分 | Cayman（Terascale 2）仅支持 DX11 Feature Level 11_0，而 Time Spy 要求 DX12 特性级别；ComputerBase 同文说明 AMD 最低 HD 7000 系可跑。3DMark 官方库与 HWBOT 均无 Time Spy 提交，只有 Fire Strike 图形分 5,498/5,575 等**异测试**，口径不同不能并入同榜 |
+
+**规格字段顺带修正（TechPowerUp 取证，来源页第 8 条）**：
+
+- GTX 580：显存 3GB → **1.5GB**（1,536MB），带宽 770 → **192 GB/s**（384-bit × 4Gbps 等效，TPU 标称 192.4）；
+- GTX 570：显存 2GB → **1.25GB**（1,280MB），带宽 608 → **152 GB/s**（320-bit × 3.8Gbps，TPU 标称 152.0）；
+- GTX 1060 3G 笔记本：显存 6 → **3GB**（与型号名及 3DMark 结果页 3,072MB 一致；该行带宽 192 不变）；
+- RTX 3080 20G 魔改：显存 10 → **20GB**（魔改扩容后规格；320-bit / 760 GB/s 与 10G 版一致，保留）；
+- GTX 780：显存 6 → **3GB**（TechPowerUp 与 NVIDIA 官方规格均为 3,072MB / 384-bit / 288.4 GB/s，原行带宽 288 正确、显存误填 6）。
+
+**来源页变化**：删除 NotebookCheck（11 → 10 条）；新增 ComputerBase、哔哩哔哩（10 → **12** 条）。TopCPU 条目备注由「本表显卡分唯一来源」改为「v3.4 起主来源；未收录的例外行改用官方库/实测榜/视频，逐行见备注」。
+
+**前端与校验**：安卓 `Hw.vram` 由 `int` 改 `double`（支持 1.5/1.25GB），显示层去掉整数浮点的 `.0`；桌面 `%g` 格式化原本即支持小数。`check_data.py` 通过（显卡 119 / CPU 125 / AI 24 / 来源 12）；`test_desktop.py` 升级 v3.6 断言（来源 12、待定仅剩 HD 6970、7 个新分数与同档/同系排序）；`flutter test` 5 项全过。
 
 ### v3.5：删掉「跑分日期」列
 

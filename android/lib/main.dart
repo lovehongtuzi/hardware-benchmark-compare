@@ -59,7 +59,7 @@ class Hw {
   final int score; // 显卡＝3DMark 分；CPU 行此处放单核分
   final int st; // 单核分
   final int mt; // 多核分
-  final int vram; // 显存 GB，核显为 0
+  final double vram; // 显存 GB（老卡可能为 1.5/1.25 等小数），核显为 0
   final int bw; // 显存带宽 GB/s
   final int cores; // 核心数
   final int tdp; // 功耗 W
@@ -117,7 +117,7 @@ const List<Hw> kGpu = [
   Hw("RX 6950 XT", "台式", 21537, 0, 0, 16, 576, 0, 335, 2022, "AMD", "", ""),
   Hw("RTX 4070", "台式", 17887, 0, 0, 12, 504, 0, 200, 2023, "NVIDIA", "", ""),
   Hw("RTX 3080 10G", "台式", 17662, 0, 0, 10, 760, 0, 320, 2020, "NVIDIA", "", ""),
-  Hw("RTX 3080 20G 魔改", "台式", 0, 0, 0, 10, 760, 0, 320, 2020, "NVIDIA", "待定", "待定：魔改卡（非公版 20GB 显存）无公开 3DMark Time Spy 原始分，topcpu 也未收录，按不自己折算的原则留空。"),
+  Hw("RTX 3080 20G 魔改", "台式", 17386, 0, 0, 20, 760, 0, 320, 2020, "NVIDIA", "魔改", "B站显卡少女楹楹子实测（BV1LbHHzbE1j，风魄20G+9800X3D）：显卡分17,386、总分17,036、CPU15,295；旁证BV1SzEgz3E9f显卡分17,084。媒体转引的17,036是总分，勿当显卡分。"),
   Hw("RX 6900 XT", "台式", 20764, 0, 0, 16, 512, 0, 300, 2020, "AMD", "", ""),
   Hw("RX 7900 GRE", "台式", 22476, 0, 0, 16, 576, 0, 260, 2024, "AMD", "", ""),
   Hw("RTX 4090 笔记本", "笔记本", 21498, 0, 0, 16, 576, 0, 120, 2023, "NVIDIA", "", ""),
@@ -178,15 +178,15 @@ const List<Hw> kGpu = [
   Hw("RX 580 8G", "台式", 4347, 0, 0, 8, 256, 0, 185, 2017, "AMD", "老卡", "矿卡极多，二手价低"),
   Hw("GTX 1650 笔记本", "笔记本", 3443, 0, 0, 4, 1024, 0, 50, 2019, "NVIDIA", "", ""),
   Hw("GTX 970", "台式", 3646, 0, 0, 4, 224, 0, 148, 2014, "NVIDIA", "", ""),
-  Hw("R9 290X", "台式", 0, 0, 0, 4, 320, 0, 250, 2013, "AMD", "待定", "待定：topcpu 只有 R9 290（3,694），没有 290X 单列；不拿前代型号顶替，留空待补。"),
+  Hw("R9 290X", "台式", 4283, 0, 0, 4, 320, 0, 250, 2013, "AMD", "", "3DMark官方结果库 /spy/64522（2016-07-16，i5-3570K，Asus 4G）：显卡分4,283、总分4,177；另 /spy/62482 显卡分4,189。"),
   Hw("RX 480 8G", "台式", 4137, 0, 0, 8, 256, 0, 150, 2016, "AMD", "", ""),
   Hw("GTX 1060 3G", "台式", 3863, 0, 0, 3, 192, 0, 120, 2016, "NVIDIA", "", ""),
   Hw("GTX 1060 6G 笔记本", "笔记本", 3686, 0, 0, 6, 192, 0, 80, 2017, "NVIDIA", "", ""),
-  Hw("GTX 780 Ti", "台式", 0, 0, 0, 3, 336, 0, 250, 2013, "NVIDIA", "待定", "待定：topcpu 只收录 GTX 780（2,790），无 780 Ti 单列；不折算，留空待补。"),
+  Hw("GTX 780 Ti", "台式", 3029, 0, 0, 3, 336, 0, 250, 2013, "NVIDIA", "", "ComputerBase 2025-08 更新的 110+ 款 Time Spy 实测榜（编辑同尺测试）：Graphics Score 3,029；同榜 GTX 780 为 2,595。"),
   Hw("GTX 1050 Ti 4G", "台式", 2353, 0, 0, 4, 112, 0, 75, 2016, "NVIDIA", "", ""),
-  Hw("GTX 1060 3G 笔记本", "笔记本", 0, 0, 0, 6, 192, 0, 80, 2017, "NVIDIA", "待定", "待定：topcpu 只有 GTX 1060 Mobile（6G，3,686）与 Max-Q，无 3G 移动版单列，留空待补。"),
+  Hw("GTX 1060 3G 笔记本", "笔记本", 4052, 0, 0, 3, 192, 0, 80, 2017, "NVIDIA", "", "3DMark官方库 /spy/1320859（2017-03-06，Clevo P65xHP，3,072MB）：显卡分4,052、总分4,073；移动版1060官方仅6G，此3GB笔记本为单样本。"),
   Hw("Arc A380", "台式", 4235, 0, 0, 6, 186, 0, 75, 2022, "Intel", "", ""),
-  Hw("GTX 780", "台式", 2790, 0, 0, 6, 288, 0, 250, 2013, "NVIDIA", "", ""),
+  Hw("GTX 780", "台式", 2790, 0, 0, 3, 288, 0, 250, 2013, "NVIDIA", "", ""),
   Hw("核显 Radeon 890M", "笔记本", 3373, 0, 0, 0, 0, 0, 15, 2024, "AMD", "", ""),
   Hw("GTX 770", "台式", 2153, 0, 0, 4, 224, 0, 230, 2013, "NVIDIA", "", ""),
   Hw("GTX 1050 Ti 笔记本", "笔记本", 2345, 0, 0, 4, 112, 0, 75, 2017, "NVIDIA", "", ""),
@@ -199,17 +199,17 @@ const List<Hw> kGpu = [
   Hw("GTX 1050 笔记本", "笔记本", 2085, 0, 0, 4, 112, 0, 75, 2017, "NVIDIA", "", ""),
   Hw("核显 Radeon 780M", "笔记本", 2787, 0, 0, 0, 0, 0, 15, 2023, "AMD", "", ""),
   Hw("GTX 680", "台式", 2004, 0, 0, 4, 192, 0, 195, 2012, "NVIDIA", "", ""),
-  Hw("GTX 580", "台式", 0, 0, 0, 3, 770, 0, 244, 2010, "NVIDIA", "待定", "待定：topcpu 未收录 GTX 580，留空待补。"),
+  Hw("GTX 580", "台式", 850, 0, 0, 1.5, 192, 0, 244, 2010, "NVIDIA", "", "3DMark官方库 /spy/2015292（2017-07-03，MSI，1,536MB）：显卡分850、总分962；另有媒体转载786、HWBOT提交1,062，样本差异大，取官方库单条。"),
   Hw("核显 Arc 130V", "笔记本", 3545, 0, 0, 0, 0, 0, 37, 2024, "Intel", "核显", ""),
   Hw("GTX 950", "台式", 1903, 0, 0, 2, 106, 0, 90, 2015, "NVIDIA", "", ""),
   Hw("GTX 670", "台式", 1838, 0, 0, 4, 192, 0, 170, 2012, "NVIDIA", "", ""),
   Hw("GTX 660 Ti", "台式", 1616, 0, 0, 3, 144, 0, 150, 2012, "NVIDIA", "", ""),
-  Hw("GTX 570", "台式", 0, 0, 0, 2, 608, 0, 219, 2010, "NVIDIA", "待定", "待定：topcpu 未收录 GTX 570，留空待补。"),
+  Hw("GTX 570", "台式", 487, 0, 0, 1.25, 152, 0, 219, 2010, "NVIDIA", "", "3DMark官方库 /spy/8478789（2019-09-09，EVGA，1,280MB）：显卡分487、总分554。"),
   Hw("核显 Radeon 760M", "笔记本", 2416, 0, 0, 0, 0, 0, 15, 2023, "AMD", "", ""),
-  Hw("HD 6970", "台式", 0, 0, 0, 2, 176, 0, 250, 2010, "AMD", "待定", "待定：topcpu 未收录 HD 6970，留空待补。"),
+  Hw("HD 6970", "台式", 0, 0, 0, 2, 176, 0, 250, 2010, "AMD", "待定", "待定：Cayman 仅 DX11 FL11_0，不满足 Time Spy 的 DX12 要求（ComputerBase：AMD 最低 HD 7000 系）；官方库/HWBOT 无 TS 提交，Fire Strike 等异测试不能并入。"),
   Hw("GTX 750 Ti", "台式", 1276, 0, 0, 4, 86, 0, 60, 2014, "NVIDIA", "", ""),
   Hw("GTX 960M", "笔记本", 1225, 0, 0, 4, 80, 0, 75, 2015, "NVIDIA", "", ""),
-  Hw("GTX 950M", "笔记本", 0, 0, 0, 2, 32, 0, 75, 2015, "NVIDIA", "待定", "待定：topcpu 未收录 GTX 950M（只有 960M/965M），留空待补。"),
+  Hw("GTX 950M", "笔记本", 994, 0, 0, 2, 32, 0, 75, 2015, "NVIDIA", "", "3DMark官方库 /spy/29809640（2022-08-03，神舟CW65S，2GB）：显卡分994、总分1,105；NotebookCheck 镜像同型另载 971。"),
   Hw("MX150 25W", "笔记本", 1004, 0, 0, 2, 48, 0, 25, 2017, "NVIDIA", "", ""),
   Hw("GT 1030", "台式", 1087, 0, 0, 2, 40, 0, 30, 2017, "NVIDIA", "", ""),
   Hw("GT 940MX GDDR5", "笔记本", 579, 0, 0, 1, 40, 0, 23, 2016, "NVIDIA", "", ""),
@@ -375,15 +375,16 @@ const List<AiHw> kAi = [
 const List<HwSrc> kSources = [
   HwSrc("天梯排行榜 · CPU 榜", "https://rank.6idc.com/cpu/", "多核分 / 单核分 / 核心数 / TDP，5,389 款", "本表 CPU 四列的主来源，全表逐款按该站当前数值录入；它的多核分即 PassMark CPU Mark 口径"),
   HwSrc("PassMark 官方 CPU 库", "https://www.cpubenchmark.net/high_end_cpus.html", "CPU Mark 官方值", "交叉核对用。9950X3D、Ultra 9 285K 该站暂无条目，改用官方值 70,128 / 67,230"),
-  HwSrc("NotebookCheck · GPU 数据库", "https://www.notebookcheck.net/GPU-Benchmarks.100.0.html", "3DMark Time Spy Graphics 实测均值（含样本数与 min/max）", "Intel 显卡全部 10 行按此站实测重录；也是本表唯一能逐款给出样本数的 GPU 实测源"),
-  HwSrc("TopCPU 显卡排行榜 · 3DMark Time Spy", "https://www.topcpu.net/gpu-r/3dmark-time-spy", "3DMark Time Spy 显卡分（627 款，含桌面/笔记本/核显/专业卡）", "本表显卡分唯一来源；取数快照日 2026-12-30（页面不提供每条跑分的测试日期）"),
+  HwSrc("TopCPU 显卡排行榜 · 3DMark Time Spy", "https://www.topcpu.net/gpu-r/3dmark-time-spy", "3DMark Time Spy 显卡分（627 款，含桌面/笔记本/核显/专业卡）", "v3.4 起显卡分主来源（627 款同榜）；v3.6 起 topcpu 未收录的 8 条待定行，改用 3DMark 官方结果库 / ComputerBase 实测榜 / B 站实测视频补录，逐行见备注。取数快照日 2026-12-30（页面不提供每条跑分的测试日期）"),
   HwSrc("PassMark 官方单线程榜", "https://www.cpubenchmark.net/singleThread.html", "CPU 单线程分（Thread Rating）", "单核列口径；与 6idc 单核列互差多在 1% 内，超过 5% 的以官方为准"),
-  HwSrc("榜单革命 · 桌面显卡天梯榜", "https://www.chiptier.com/gpu/", "3DMark TimeSpy 显卡分（83 款桌面卡，2026-11-09）", "v3.2 起桌面 NVIDIA/AMD 全部 57 行按此站实测重录；此前用 0.76 统一系数换算，已废弃"),
+  HwSrc("榜单革命 · 桌面显卡天梯榜", "https://www.chiptier.com/gpu/", "3DMark TimeSpy 显卡分（83 款桌面卡，2026-11-09）", "v3.2 起桌面 NVIDIA/AMD 显卡分的主来源（57 行）；v3.4 起显卡分主来源切换为 TopCPU，本站保留作交叉核对；此前 0.76 统一系数换算已废弃"),
   HwSrc("天梯排行榜 · 显卡榜", "https://rank.6idc.com/gpu/", "显存 / 位宽 / 频率 / TDP 规格，2,836 款", "显卡四列规格的来源；其 3DMark Steel Nomad 用于交叉核对本表 Time Spy 排序"),
   HwSrc("3DMark 官方结果库", "https://www.3dmark.com/", "Time Spy 显卡分", "本表显卡跑分口径（固定同一测试项，老卡新卡同尺）"),
   HwSrc("TechPowerUp GPU 数据库", "https://www.techpowerup.com/gpu-specs/", "官方显存位宽 / 等效速率 / TDP", "带宽按「位宽÷8×等效速率」算，笔记本与特供版逐款用这里校正"),
   HwSrc("NVIDIA / AMD / Intel 官方规格", "https://www.nvidia.cn/geforce/graphics-cards/", "官方标称显存、功耗", "5090D / 5090D V2 / 4090D 等特供阉割版按官方规格核对"),
   HwSrc("华为昇腾", "https://www.hiascend.com/", "昇腾 910B 等国产卡参数", "国产卡无统一公开基准，按厂商口径取标称值"),
+  HwSrc("ComputerBase · 3DMark Time Spy 实测榜", "https://www.computerbase.de/artikel/grafikkarten/3dmark-time-spy-benchmark.88185/", "110+ 款显卡同尺编辑实测 Graphics Score（2025-08 更新）", "GTX 780 Ti 3,029 取此榜；该榜明确只录 Graphics Score（显卡分），不录总分"),
+  HwSrc("哔哩哔哩 · UP 主实测视频", "https://www.bilibili.com/", "UP 主显卡实测视频中的 3DMark Time Spy 显卡分画面（可按 BV 号核验）", "RTX 3080 20G 魔改取 BV1LbHHzbE1j（显卡少女楹楹子，风魄），旁证 BV1SzEgz3E9f（水歌调头）；视频内总分与显卡分已区分，媒体转引的 17,036 是总分"),
 ];
 
 int tierIndex(List<int> th, int score) {
@@ -399,6 +400,10 @@ String tierOf(String kind, int score) {
   final th = kind == "gpu" ? kTierGpu : (kind == "cpu_st" ? kTierSt : kTierMt);
   return kTierNames[tierIndex(th, score)];
 }
+
+/// 显存 GB 显示：整数不带小数点（3.0 -> 3），小数保留原值（1.5 -> 1.5）
+String fmtVram(double v) =>
+    v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
 class HwApp extends StatelessWidget {
   const HwApp({super.key});
@@ -822,7 +827,7 @@ class _HomePageState extends State<HomePage> {
     final main = mainScore(h);
     final tier = main > 0 ? tierOf(kind, main) : "待定";
     final String spec = tab == 0
-        ? "显存 ${h.vram > 0 ? "${h.vram}G" : "共享"} · 带宽 ${h.bw > 0 ? "${h.bw} GB/s" : "—"} · 功耗 ${h.tdp}W"
+        ? "显存 ${h.vram > 0 ? "${fmtVram(h.vram)}G" : "共享"} · 带宽 ${h.bw > 0 ? "${h.bw} GB/s" : "—"} · 功耗 ${h.tdp}W"
         : "${h.cores} 核 · 功耗 ${h.tdp}W · 单核 ${h.st} / 多核 ${h.mt}";
     return InkWell(
       onTap: () => tap(h),

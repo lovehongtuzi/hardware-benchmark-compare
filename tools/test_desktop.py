@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""桌面版数据自检（v3.5）。
+"""桌面版数据自检（v3.6）。
 
 直接 import desktop/hardware_compare.py 里的内联表，检查条数、版本、分档阈值，
 以及本轮最容易出错的几条排序关系（老卡 vs 现代卡）。
@@ -23,9 +23,9 @@ def chk(cond, msg):
         fails.append(msg)
 
 
-chk(hc.VERSION == "3.5", "VERSION 应为 3.5，实际 %r" % hc.VERSION)
+chk(hc.VERSION == "3.6", "VERSION 应为 3.6，实际 %r" % hc.VERSION)
 chk(len(hc.GPU) == 119, "显卡应为 119 条，实际 %d" % len(hc.GPU))
-chk(len(hc.SOURCES) == 11, "来源应为 11 条，实际 %d" % len(hc.SOURCES))
+chk(len(hc.SOURCES) == 12, "来源应为 12 条，实际 %d" % len(hc.SOURCES))
 chk(hc.TIERS["gpu"] == [0, 4000, 9000, 15000, 21000, 30000, 36000],
     "显卡分档阈值不对：%r" % (hc.TIERS["gpu"],))
 
@@ -37,6 +37,23 @@ chk(g.get("RTX 2060") == 7572, "RTX 2060 应为 7572，实际 %r" % g.get("RTX 2
 chk(g["RTX 2060"] > g["GTX 980 Ti"] * 1.25,
     "RTX 2060 应明显快于 GTX 980 Ti（现在 %d vs %d）" % (g["RTX 2060"], g["GTX 980 Ti"]))
 chk(g["GTX 1070"] > g["GTX 980 Ti"], "GTX 1070 应快于 GTX 980 Ti")
+
+# v3.6：8 条待定补录 7 条（均为 3DMark Time Spy 显卡分原始值，非总分）
+chk(g.get("RTX 3080 20G 魔改") == 17386, "3080 20G 魔改应为 17386（B站显卡分），实际 %r" % g.get("RTX 3080 20G 魔改"))
+chk(g.get("R9 290X") == 4283, "R9 290X 应为 4283，实际 %r" % g.get("R9 290X"))
+chk(g.get("GTX 780 Ti") == 3029, "GTX 780 Ti 应为 3029（ComputerBase），实际 %r" % g.get("GTX 780 Ti"))
+chk(g.get("GTX 1060 3G 笔记本") == 4052, "1060 3G 笔记本应为 4052，实际 %r" % g.get("GTX 1060 3G 笔记本"))
+chk(g.get("GTX 580") == 850, "GTX 580 应为 850，实际 %r" % g.get("GTX 580"))
+chk(g.get("GTX 570") == 487, "GTX 570 应为 487，实际 %r" % g.get("GTX 570"))
+chk(g.get("GTX 950M") == 994, "GTX 950M 应为 994，实际 %r" % g.get("GTX 950M"))
+
+# 补录行的相对顺序要符合常识，防止录错成总分/异测试
+chk(g["GTX 780 Ti"] > g["GTX 780"], "GTX 780 Ti 应高于 GTX 780（%d vs %d）" % (g["GTX 780 Ti"], g["GTX 780"]))
+chk(g["GTX 580"] > g["GTX 570"], "GTX 580 应高于 GTX 570")
+chk(g["RTX 3080 20G 魔改"] < g["RTX 3080 10G"], "3080 20G 魔改应略低于原版 3080 10G（%d vs %d）"
+    % (g["RTX 3080 20G 魔改"], g["RTX 3080 10G"]))
+# 290X 与 1060 6G 同档（4,283 vs 4,203），若录成总分/异测试会明显偏离
+chk(3800 < g["R9 290X"] < 4800, "R9 290X 显卡分应在 3800–4800 区间，实际 %d" % g["R9 290X"])
 
 # 同架构顺序：XT 高于非 XT，旗舰高于次旗舰
 chk(g["RX 9060 XT 16G"] > g["RX 6600"], "RX 9060 XT 应高于 RX 6600")
@@ -50,13 +67,20 @@ chk(hc.tier_of("gpu", 49846) == "旗舰", "5090 应为旗舰")
 chk(hc.tier_of("gpu", 7631) == "入门", "RTX 2060 应为入门")
 chk(hc.tier_of("gpu", 5058) == "入门", "GTX 980 Ti 应为入门")
 
-# 待定行：分数必须为 0，且备注写明理由
+# 待定行：v3.6 起只剩 HD 6970（不支持 DX12，无法跑 Time Spy）
 pend = [r for r in hc.GPU if r[8] == "待定"]
-chk(len(pend) == 8, "待定行数量异常：%d" % len(pend))
+chk(len(pend) == 1, "待定行应为 1 条（HD 6970），实际 %d：%r" % (len(pend), [r[0] for r in pend]))
+chk(pend and pend[0][0] == "HD 6970", "唯一待定行应为 HD 6970，实际 %r" % (pend[0][0] if pend else None))
 chk(all(r[2] == 0 for r in pend), "待定行分数必须为 0")
 chk(all("待定" in r[9] for r in pend), "待定行备注必须写明理由")
 chk(all(r[2] > 0 for r in hc.GPU if r[8] != "待定"), "非待定行分数必须为正")
 chk(all(len(r) == 10 for r in hc.GPU), "显卡行应为 10 字段（v3.5 去掉跑分日期）")
+
+# 来源页不得再出现已 404 的 NotebookCheck GPU 数据库条目
+chk(not any("notebookcheck.net/GPU-Benchmarks.100.0.html" in s[1] for s in hc.SOURCES),
+    "已删除的 NotebookCheck GPU 数据库来源不应仍在 SOURCES")
+chk(any("computerbase.de" in s[1] for s in hc.SOURCES), "应新增 ComputerBase 来源")
+chk(any("bilibili.com" in s[1] for s in hc.SOURCES), "应新增哔哩哔哩来源")
 
 # 全表不许有负分、重复型号
 names = [r[0] for r in hc.GPU]
