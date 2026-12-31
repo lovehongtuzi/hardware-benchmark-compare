@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""桌面版数据自检（v3.6）。
+"""桌面版数据自检（v3.7）。
 
 直接 import desktop/hardware_compare.py 里的内联表，检查条数、版本、分档阈值，
 以及本轮最容易出错的几条排序关系（老卡 vs 现代卡）。
@@ -23,7 +23,7 @@ def chk(cond, msg):
         fails.append(msg)
 
 
-chk(hc.VERSION == "3.6", "VERSION 应为 3.6，实际 %r" % hc.VERSION)
+chk(hc.VERSION == "3.7", "VERSION 应为 3.7，实际 %r" % hc.VERSION)
 chk(len(hc.GPU) == 119, "显卡应为 119 条，实际 %d" % len(hc.GPU))
 chk(len(hc.SOURCES) == 12, "来源应为 12 条，实际 %d" % len(hc.SOURCES))
 chk(hc.TIERS["gpu"] == [0, 4000, 9000, 15000, 21000, 30000, 36000],
@@ -46,6 +46,24 @@ chk(g.get("GTX 1060 3G 笔记本") == 4052, "1060 3G 笔记本应为 4052，实�
 chk(g.get("GTX 580") == 850, "GTX 580 应为 850，实际 %r" % g.get("GTX 580"))
 chk(g.get("GTX 570") == 487, "GTX 570 应为 487，实际 %r" % g.get("GTX 570"))
 chk(g.get("GTX 950M") == 994, "GTX 950M 应为 994，实际 %r" % g.get("GTX 950M"))
+
+# v3.7：全量三源核对（TopCPU 627 + 6idc 5489 + PassMark 双榜）后的修正与规格纠错
+c = {r[0]: r for r in hc.CPU}
+chk(c["速龙 II X4 640"][2] == 2269 and c["速龙 II X4 640"][3] == 1213,
+    "X4 640 应更正为 2269/1213，实际 %r/%r" % (c["速龙 II X4 640"][2], c["速龙 II X4 640"][3]))
+chk(c["奔腾 G5400"][2] == 3743 and c["奔腾 G5400"][3] == 2193, "G5400 分数保持 3743/2193")
+chk("估算" not in c["奔腾 G5400"][9], "G5400 备注不得再写换算估算")
+chk(c["R9-9950X3D"][2] == 70128 and c["R9-9950X3D"][3] == 4737, "9950X3D 保留 PassMark 官方值")
+chk(c["酷睿 Ultra 9 285K"][2] == 67230 and c["酷睿 Ultra 9 285K"][3] == 5088, "285K 保留 PassMark 官方值")
+
+grow = {r[0]: r for r in hc.GPU}
+chk(grow["RTX 5070 笔记本"][3] == 8 and grow["RTX 5070 笔记本"][4] == 384,
+    "5070 笔记本应为 8GB/384GB/s，实际 %r/%r" % (grow["RTX 5070 笔记本"][3], grow["RTX 5070 笔记本"][4]))
+for nm in ["GTX 770", "GTX 760", "GTX 680", "GTX 670", "GTX 750 Ti"]:
+    chk(grow[nm][3] == 2, "%s 公版显存应为 2GB，实际 %r" % (nm, grow[nm][3]))
+chk(grow["GTX 660 Ti"][3] == 2, "GTX 660 Ti 公版显存应为 2GB")
+chk(grow["GTX 960 4G"][3] == 4 and grow["GT 940MX GDDR5"][3] == 1, "960 4G / 940MX 1GB 规格应保留")
+chk(g["RTX 3060 12G"] == 8754, "3060 12G 应为 8754（topcpu 12GB 条目）")
 
 # 补录行的相对顺序要符合常识，防止录错成总分/异测试
 chk(g["GTX 780 Ti"] > g["GTX 780"], "GTX 780 Ti 应高于 GTX 780（%d vs %d）" % (g["GTX 780 Ti"], g["GTX 780"]))

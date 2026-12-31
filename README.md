@@ -6,32 +6,43 @@
 
 | 要什么 | 直接点这里 |
 | --- | --- |
-| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.6-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.6/Hardware-Benchmark-Compare-v3.6-win64.exe) |
-| Android 安装包 | [Hardware-Benchmark-Compare-v3.6.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.6/Hardware-Benchmark-Compare-v3.6.apk) |
-| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.6-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.6/Hardware-Benchmark-Compare-v3.6-bundle.zip) |
+| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.7-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.7/Hardware-Benchmark-Compare-v3.7-win64.exe) |
+| Android 安装包 | [Hardware-Benchmark-Compare-v3.7.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.7/Hardware-Benchmark-Compare-v3.7.apk) |
+| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.7-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.7/Hardware-Benchmark-Compare-v3.7-bundle.zip) |
 | 只要源码 | 页面上方绿色 `代码` 按钮 → `下载 ZIP` |
 
-也可以在页面右侧 `Releases / 发行` 里点开 `v3.6`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
+也可以在页面右侧 `Releases / 发行` 里点开 `v3.7`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
 
 把**台式机显卡**和**笔记本显卡**、**台式 CPU** 和**移动 CPU**放在同一条跑分标尺上对比的小工具：桌面版（Windows / Python · Tkinter）和手机版（Android / Flutter）双端，数据同源。
 
 > 解决的问题：想知道「我这台 1060 6G 的台式机，比朋友的 4060 笔记本快多少？」「R7-6800H 和 i7-12700H 差几成？」——一般参数表只给你规格，不给你统一口径的性能。这个工具把 3DMark 显卡分（附带显存 / 带宽 / 功耗）和 PassMark CPU 单核、多核（附带核心数 / 功耗）并到一张表里，按倍数关系看差距。
 
-![桌面版 v3.6 显卡分区](screenshots/desktop_v36_gpu.png)
+![桌面版 v3.7 显卡分区](screenshots/desktop_v37_gpu.png)
 
 CPU 拆成两张榜，一张按单核成绩排、一张按多核成绩排，两张榜都同时给出单核、多核、核心数、功耗：
 
-![CPU 单核榜](screenshots/desktop_v36_cpu_st.png)
+![CPU 单核榜](screenshots/desktop_v37_cpu_st.png)
 
-![CPU 多核榜](screenshots/desktop_v36_cpu_mt.png)
+![CPU 多核榜](screenshots/desktop_v37_cpu_mt.png)
 
 AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 
-![AI 算力卡](screenshots/desktop_v36_ai.png)
+![AI 算力卡](screenshots/desktop_v37_ai.png)
 
 「数据来源」分区：每个站点拿了什么、口径差在哪、点名字直接打开——都在程序里：
 
-![数据来源](screenshots/desktop_v36_src.png)
+![数据来源](screenshots/desktop_v37_src.png)
+
+## v3.7 改了什么
+
+**把 119 款显卡和 125 款 CPU 的每一个跑分全部重新核对了一遍（三源交叉、只认原始值）：显卡跑分零误录，CPU 修正 1 条分数、1 条错误备注，另纠正 7 行显卡规格。**
+
+- 核对方法：显卡对 TopCPU Time Spy 全榜 **627 款**逐款结构化比对；CPU 对 6idc CPU 榜全量 **5,489 款 / 55 页**，并用 PassMark 官方高端榜与单线程榜交叉；125 行 CPU 全部匹配，无一条靠估算。
+- **显卡跑分零修正**：111 行与 TopCPU 逐整数一致；8 条 TopCPU 未收录的例外（3080 20G 魔改、R9 290X、GTX 780 Ti、1060 3G 笔记本、GTX 580、GTX 570、GTX 950M、HD 6970）维持 3DMark 官方结果库 / ComputerBase / B 站来源，本轮抽查页面仍可访问、数值一致。同时排除了易串的近邻型号：3080 Ti 20GB 的 19,216 ≠ 3080 20G 魔改 17,386；RX 580 的 4,347 与 GTX 580 的 850 毫无关系；R9 290 的 3,694 ≠ R9 290X 的 4,283。
+- **CPU 修正 1 条分数**：速龙 II X4 640 旧值 2,115/1,224 两源均不支持，改为 6idc 当前榜 **2,269/1,213**（PassMark 官方详情页 2,295/1,214、1,873 个样本旁证）。
+- **CPU 备注纠错 1 条**：奔腾 G5400 数值 3,743/2,193 本就正确，旧备注却写「按相邻档位换算估算」，已改为 6idc 原始值来源（PassMark 单线程榜 2,179 旁证）。9950X3D、Ultra 9 285K 保留与 PassMark 官方逐整数一致的 70,128/4,737、67,230/5,088，备注补上 6idc 双源值（差异 <1%）。
+- **规格纠错 7 行（跑分不变，TechPowerUp / NVIDIA 官方取证）**：RTX 5070 笔记本显存 12→**8GB**、带宽 672→**384GB/s**（原误用桌面版 192bit 规格）；GTX 770 / 760 / 680 / 670 / 750 Ti 显存 4→**2GB**、GTX 660 Ti 3→**2GB**（均为公版标准容量，4GB/3GB 只是后期个别非公版）。GTX 960 4G、GT 940MX 1GB GDDR5 经核实规格正确，仅补「跑分取自同芯片其他容量样本」的说明。
+- 完整核对表、跨源 2–5% 漂移说明与近邻型号对照见 [docs/data.md](docs/data.md)，逐条变更见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## v3.6 改了什么
 
@@ -121,11 +132,11 @@ AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 
 ## 功能
 
-- **五个分区**：显卡 GPU（119 款）｜CPU 单核榜（125 款）｜CPU 多核榜（同一份数据）｜AI 算力卡（24 款）｜数据来源（9 个站点）
+- **五个分区**：显卡 GPU（119 款）｜CPU 单核榜（125 款）｜CPU 多核榜（同一份数据）｜AI 算力卡（24 款）｜数据来源（12 个站点）
 - **同尺混排**：台式和笔记本不分页，同一个榜单里按本榜主分排序
 - **跑分口径**：显卡 = 3DMark Time Spy 显卡分；CPU 多核 = PassMark CPU Mark，CPU 单核 = PassMark Thread Rating（均取自天梯排行榜 rank.6idc.com，与 PassMark 官方同口径）；AI 卡用 BF16 密集算力 + 显存 + 带宽
 - **规格列**：显卡列显存（GB）/ 带宽（GB/s）/ 功耗（W）；CPU 列核心数 / 功耗（W）
-- **档位标签**：集显·偏低 / 入门 / 中低 / 中端 / 中高 / 高端 / 旗舰；三张榜各有自己的阈值（显卡 3000/7000/13000/21000/31000/40000，单核 1500/2300/3100/4000/4500/4800，多核 5000/10000/18000/30000/45000/60000）
+- **档位标签**：集显·偏低 / 入门 / 中低 / 中端 / 中高 / 高端 / 旗舰；三张榜各有自己的阈值（显卡 4000/9000/15000/21000/30000/36000，单核 1500/2300/3100/4000/4500/4800，多核 5000/10000/18000/30000/45000/60000）
 - **标签徽标**：`常用至强` `中国特供` `老卡` `老卡·折算` `魔改` `早年` `核显`
 - **备注**：有 `⋯` 的行鼠标悬停可看补充说明（阉割点、共享显存、跨源排序冲突等）
 - **筛选与搜索**：平台（台式 / 笔记本）、厂商（NVIDIA / AMD / Intel / 华为，带品牌色点）、型号或标签关键词
@@ -133,7 +144,7 @@ AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 - **倍数对比**：点最多 4 行，以第一行为基准显示 `2.35×`
 - **零依赖**：桌面版只用 Python 标准库 tkinter；手机版只依赖 Flutter SDK 本身
 
-收录规模：**119 款显卡** + **125 款 CPU**（其中 31 款常用至强）+ **24 款 AI 算力卡** + **9 个数据来源**。
+收录规模：**119 款显卡** + **125 款 CPU**（其中 31 款常用至强）+ **24 款 AI 算力卡** + **12 个数据来源**。
 
 ## 分区与标签怎么分
 
@@ -142,7 +153,7 @@ AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 | 显卡 GPU | 全部 119 条，含 GTX 500 系以来老卡、核显、5090D 等特供卡、3080 20G 魔改 | `老卡`（DX11 时代）｜`老卡·折算`（Fermi / HD 6000 系无 DX12，按规格折算，不能与实测混比）｜`中国特供`｜`魔改`｜`核显` |
 | CPU 单核榜 / 多核榜 | 同一份 125 条：消费级 + 31 款常用至强 + 43 条早年平台 | `常用至强`（二手市场常见）｜`早年`（2018 年及更早的平台） |
 | AI 算力卡 | 24 条，字段不同：类别 / BF16 算力 / 显存 / 带宽 | 类别：`数据中心`｜`工作站`｜`特供`｜`消费卡` |
-| 数据来源 | 8 条，写明每个站拿了什么数据、口径差在哪 | —— |
+| 数据来源 | 12 条，写明每个站拿了什么数据、口径差在哪 | —— |
 
 **为什么要分单核榜、多核榜**：PassMark 的多核分是**多核吞吐**，12 核的 2014 年至强能和 2020 年的 8 核移动 U 打平多核，但单核差一半，游戏和日常响应完全不是一回事。三行实测（6idc 与 PassMark 官方互差 ≤2%）：
 
@@ -209,7 +220,7 @@ python3 tools/check_data.py          # 字段数量、单核<多核、带宽上�
 | 类别 | 字段 | 基准 | 来源 |
 | --- | --- | --- | --- |
 | 显卡 | 跑分 / 显存 / 带宽 / 功耗 | 3DMark Time Spy 显卡分 + 官方规格 | 跑分取 3DMark 公开平均；规格取天梯排行榜显卡详情页，带宽按 位宽÷8×等效速率 |
-| CPU | 单核 / 多核 / 核心数 / 功耗 | PassMark Thread Rating + CPU Mark | 天梯排行榜 CPU 榜（5,389 款）逐条录入，与 PassMark 官方交叉核对 |
+| CPU | 单核 / 多核 / 核心数 / 功耗 | PassMark Thread Rating + CPU Mark | 天梯排行榜 CPU 榜（5,489 款，2026-12-31 全量 55 页）逐条录入，与 PassMark 官方交叉核对 |
 | AI 算力卡 | BF16 算力 / 显存 / 带宽 | BF16 密集算力 | NVIDIA / AMD / 华为官方规格 |
 
 除此之外还有：
