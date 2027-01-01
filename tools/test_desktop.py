@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""桌面版数据自检（v3.7）。
+"""桌面版数据自检（v3.8）。
 
 直接 import desktop/hardware_compare.py 里的内联表，检查条数、版本、分档阈值，
 以及本轮最容易出错的几条排序关系（老卡 vs 现代卡）。
@@ -23,8 +23,9 @@ def chk(cond, msg):
         fails.append(msg)
 
 
-chk(hc.VERSION == "3.7", "VERSION 应为 3.7，实际 %r" % hc.VERSION)
+chk(hc.VERSION == "3.8", "VERSION 应为 3.8，实际 %r" % hc.VERSION)
 chk(len(hc.GPU) == 119, "显卡应为 119 条，实际 %d" % len(hc.GPU))
+chk(len(hc.CPU) == 313, "CPU 应为 313 条（v3.8 新增 188），实际 %d" % len(hc.CPU))
 chk(len(hc.SOURCES) == 12, "来源应为 12 条，实际 %d" % len(hc.SOURCES))
 chk(hc.TIERS["gpu"] == [0, 4000, 9000, 15000, 21000, 30000, 36000],
     "显卡分档阈值不对：%r" % (hc.TIERS["gpu"],))
@@ -56,6 +57,40 @@ chk("估算" not in c["奔腾 G5400"][9], "G5400 备注不得再写换算估算"
 chk(c["R9-9950X3D"][2] == 70128 and c["R9-9950X3D"][3] == 4737, "9950X3D 保留 PassMark 官方值")
 chk(c["酷睿 Ultra 9 285K"][2] == 67230 and c["酷睿 Ultra 9 285K"][3] == 5088, "285K 保留 PassMark 官方值")
 
+# v3.8：CPU 型号系统补全（125→313，新增 188）。旧行分数不得变动，新行取 6idc 2027-01-01 列表快照
+chk("R7-1700" in c and "锐龙 7 1700" not in c, "早期锐龙应统一为 R 前缀（R7-1700）")
+chk(c["R7-1700"][2] == 14798 and c["R7-1700"][3] == 1999, "R7-1700 改名后分数不变")
+chk(c["R5-2600"][2] == 13158 and c["R3-1200"][2] == 6260, "R5-2600/R3-1200 改名后分数不变")
+for nm, mt, st in [
+    ("i9-14900KF", 58366, 4684),
+    ("i5-12400F", 19445, 3482),
+    ("R9-7950X3D", 62366, 4145),
+    ("R7-7840HS", 28622, 3750),
+    ("酷睿 Ultra 9 185H", 29397, 3698),
+    ("R5-4600H", 14222, 2417),
+    ("i3-12100F", 14014, 3443),
+    ("i7-14790F", 36109, 4376),
+]:
+    chk(nm in c, "v3.8 应收录 %s" % nm)
+    if nm in c:
+        chk(c[nm][2] == mt and c[nm][3] == st,
+            "%s 应为 %d/%d，实际 %d/%d" % (nm, mt, st, c[nm][2], c[nm][3]))
+# 平台判定：移动后缀归笔记本，桌面 F/K 归台式；N100/N95 归笔记本
+chk(c["R5-4600H"][1] == "笔记本" and c["i9-14900KF"][1] == "台式", "CPU 平台判定错误")
+chk(c["R7-7840HS"][1] == "笔记本" and c["R9-7950X3D"][1] == "台式", "移动 H/HS 与桌面 X3D 平台判定错误")
+chk(c["N100"][1] == "笔记本" and c["N95"][1] == "笔记本", "N100/N95 应归笔记本")
+# 中国特供标签（5 款）
+for nm in ["i5-12490F", "i5-13490F", "i5-14490F", "i7-13790F", "i7-14790F"]:
+    chk(c[nm][8] == "中国特供", "%s 应标中国特供，实际 %r" % (nm, c.get(nm, [None] * 9)[8] if nm in c else None))
+# i7-14790F 年份经外部取证由源站误标的 2025 校正为 2024
+chk(c["i7-14790F"][6] == 2024, "i7-14790F 年份应为 2024，实际 %r" % c["i7-14790F"][6])
+# CPU 存储顺序按多核分降序（sync 生成顺序与 JSON 一致）
+_mts = [r[2] for r in hc.CPU]
+chk(all(_mts[i] >= _mts[i + 1] for i in range(len(_mts) - 1)), "CPU 应按多核分降序排列")
+# 型号全局唯一
+_cpu_names = [r[0] for r in hc.CPU]
+chk(len(_cpu_names) == len(set(_cpu_names)), "CPU 型号有重名")
+
 grow = {r[0]: r for r in hc.GPU}
 chk(grow["RTX 5070 笔记本"][3] == 8 and grow["RTX 5070 笔记本"][4] == 384,
     "5070 笔记本应为 8GB/384GB/s，实际 %r/%r" % (grow["RTX 5070 笔记本"][3], grow["RTX 5070 笔记本"][4]))
@@ -66,7 +101,7 @@ chk(grow["GTX 960 4G"][3] == 4 and grow["GT 940MX GDDR5"][3] == 1, "960 4G / 940
 chk(g["RTX 3060 12G"] == 8754, "3060 12G 应为 8754（topcpu 12GB 条目）")
 
 # 补录行的相对顺序要符合常识，防止录错成总分/异测试
-chk(g["GTX 780 Ti"] > g["GTX 780"], "GTX 780 Ti 应高于 GTX 780（%d vs %d）" % (g["GTX 780 Ti"], g["GTX 780"]))
+chk(g["GTX 780 Ti"] > g["GTX 780"], "GTX 780 Ti 应高于 GTX 780")
 chk(g["GTX 580"] > g["GTX 570"], "GTX 580 应高于 GTX 570")
 chk(g["RTX 3080 20G 魔改"] < g["RTX 3080 10G"], "3080 20G 魔改应略低于原版 3080 10G（%d vs %d）"
     % (g["RTX 3080 20G 魔改"], g["RTX 3080 10G"]))
@@ -111,5 +146,5 @@ if fails:
         print("  - " + f)
     sys.exit(1)
 
-print("桌面版自检通过：v%s / 显卡 %d 条 / 来源 %d 条 / 阈值 %r"
-      % (hc.VERSION, len(hc.GPU), len(hc.SOURCES), hc.TIERS["gpu"]))
+print("桌面版自检通过：v%s / 显卡 %d 条 / CPU %d 条 / 来源 %d 条 / 阈值 %r"
+      % (hc.VERSION, len(hc.GPU), len(hc.CPU), len(hc.SOURCES), hc.TIERS["gpu"]))

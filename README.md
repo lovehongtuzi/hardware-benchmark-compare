@@ -6,12 +6,12 @@
 
 | 要什么 | 直接点这里 |
 | --- | --- |
-| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.7-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.7/Hardware-Benchmark-Compare-v3.7-win64.exe) |
-| Android 安装包 | [Hardware-Benchmark-Compare-v3.7.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.7/Hardware-Benchmark-Compare-v3.7.apk) |
-| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.7-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.7/Hardware-Benchmark-Compare-v3.7-bundle.zip) |
+| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.8-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.8/Hardware-Benchmark-Compare-v3.8-win64.exe) |
+| Android 安装包 | [Hardware-Benchmark-Compare-v3.8.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.8/Hardware-Benchmark-Compare-v3.8.apk) |
+| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.8-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.8/Hardware-Benchmark-Compare-v3.8-bundle.zip) |
 | 只要源码 | 页面上方绿色 `代码` 按钮 → `下载 ZIP` |
 
-也可以在页面右侧 `Releases / 发行` 里点开 `v3.7`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
+也可以在页面右侧 `Releases / 发行` 里点开 `v3.8`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
 
 把**台式机显卡**和**笔记本显卡**、**台式 CPU** 和**移动 CPU**放在同一条跑分标尺上对比的小工具：桌面版（Windows / Python · Tkinter）和手机版（Android / Flutter）双端，数据同源。
 
@@ -32,6 +32,17 @@ AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 「数据来源」分区：每个站点拿了什么、口径差在哪、点名字直接打开——都在程序里：
 
 ![数据来源](screenshots/desktop_v37_src.png)
+
+## v3.8 改了什么
+
+**CPU 型号从 125 款补到 313 款（新增 188 款），解决「搜 i9 只有 2 款、搜 R5 只有 6 款」的缺型号问题；旧数据和显卡 / AI 数据一个数都没改。**
+
+- **补齐主流型号**：i9 / i7 / i5 / i3 的 12–14 代桌面与移动版（K / KF / F / 非 K、HX / H / HS / U）、酷睿 Ultra 1 代移动、AMD R9 / R7 / R5 / R3 的 Zen2–Zen5 桌面与移动版、锐龙 AI 300 系、N100 / N95，以及 5 款中国特供（i5-12490F / 13490F / 14490F、i7-13790F / 14790F）。
+- **分数全部可溯源**：188 款的多核 / 单核 / 核心 / 功耗取自 6idc CPU 榜 2027-01-01 全量 5,489 款快照（PassMark 口径），年份取详情页发布日期，没有任何估算或折算；搜「i9」「i7」「R5」「4600H」「12400F」等都能直接命中。
+- **搜索修复**：早期锐龙「锐龙 7 1700 / 锐龙 5 2600 / 1600 / 锐龙 3 1200」统一改成 R7-1700 / R5-2600 / R5-1600 / R3-1200，现在搜 R5、R7、R3 不会再漏。
+- **两处如实标注**：i7-14790F 数据源把发布年份误标成 2025（实际 2024 年初上市），已按 2024 录入；少数小众特供（13790F / 14490F / 14790F）榜单与详情页 PassMark 均值有 6–7% 样本差异，保留榜单值并在该行备注列出异源值。
+- **功耗口径提醒**：榜单 TDP 有的型号是基础功耗、有的是最大睿频功耗（如 12900K 标 241W、13900F 标 65W），跨型号比功耗请以 Intel / AMD 官方规格为准。
+- 完整取数与核验过程见 [docs/data.md](docs/data.md)，逐条变更见 [CHANGELOG.md](CHANGELOG.md)。界面布局未变，下方截图沿用 v3.7，CPU 列表已是 313 款。
 
 ## v3.7 改了什么
 
@@ -132,7 +143,7 @@ AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 
 ## 功能
 
-- **五个分区**：显卡 GPU（119 款）｜CPU 单核榜（125 款）｜CPU 多核榜（同一份数据）｜AI 算力卡（24 款）｜数据来源（12 个站点）
+- **五个分区**：显卡 GPU（119 款）｜CPU 单核榜（313 款）｜CPU 多核榜（同一份数据）｜AI 算力卡（24 款）｜数据来源（12 个站点）
 - **同尺混排**：台式和笔记本不分页，同一个榜单里按本榜主分排序
 - **跑分口径**：显卡 = 3DMark Time Spy 显卡分；CPU 多核 = PassMark CPU Mark，CPU 单核 = PassMark Thread Rating（均取自天梯排行榜 rank.6idc.com，与 PassMark 官方同口径）；AI 卡用 BF16 密集算力 + 显存 + 带宽
 - **规格列**：显卡列显存（GB）/ 带宽（GB/s）/ 功耗（W）；CPU 列核心数 / 功耗（W）
@@ -144,14 +155,14 @@ AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 - **倍数对比**：点最多 4 行，以第一行为基准显示 `2.35×`
 - **零依赖**：桌面版只用 Python 标准库 tkinter；手机版只依赖 Flutter SDK 本身
 
-收录规模：**119 款显卡** + **125 款 CPU**（其中 31 款常用至强）+ **24 款 AI 算力卡** + **12 个数据来源**。
+收录规模：**119 款显卡** + **313 款 CPU**（其中 31 款常用至强）+ **24 款 AI 算力卡** + **12 个数据来源**。
 
 ## 分区与标签怎么分
 
 | 分区 | 包含什么 | 标签规则 |
 | --- | --- | --- |
 | 显卡 GPU | 全部 119 条，含 GTX 500 系以来老卡、核显、5090D 等特供卡、3080 20G 魔改 | `老卡`（DX11 时代）｜`老卡·折算`（Fermi / HD 6000 系无 DX12，按规格折算，不能与实测混比）｜`中国特供`｜`魔改`｜`核显` |
-| CPU 单核榜 / 多核榜 | 同一份 125 条：消费级 + 31 款常用至强 + 43 条早年平台 | `常用至强`（二手市场常见）｜`早年`（2018 年及更早的平台） |
+| CPU 单核榜 / 多核榜 | 同一份 313 条：消费级 + 31 款常用至强 + 55 条早年平台 | `常用至强`（二手市场常见）｜`早年`（2018 年及更早的平台） |
 | AI 算力卡 | 24 条，字段不同：类别 / BF16 算力 / 显存 / 带宽 | 类别：`数据中心`｜`工作站`｜`特供`｜`消费卡` |
 | 数据来源 | 12 条，写明每个站拿了什么数据、口径差在哪 | —— |
 
@@ -160,7 +171,7 @@ AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 | 型号 | 多核 | 单核 | 说明 |
 | --- | --- | --- | --- |
 | 至强 E5-2680 v3（2014，12 核 DDR3） | 14,909 | 1,799 | 6idc 14,909｜PassMark 官方 14,731 |
-| 锐龙 7 1700（2017，8 核） | 14,798 | 1,996 | 6idc 14,798｜PassMark 官方 14,718 |
+| R7-1700（原锐龙 7 1700，2017，8 核） | 14,798 | 1,996 | 6idc 14,798｜PassMark 官方 14,718 |
 | i7-10875H（2020，笔记本 8 核） | 14,618 | 2,707 | 6idc 14,618｜PassMark 官方 14,332 |
 
 多核三家几乎一样，单核 i7-10875H 是 E5-2680 v3 的 1.5 倍——所以看游戏、看桌面响应按单核榜排；看渲染、压缩、虚拟机这类能跑满全部核心的活，按多核榜排。
