@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import sync_data  # noqa: E402  复用同一套读取与字段校验逻辑
 
-TAGS = {"", "核显", "老卡", "老卡·折算", "折算", "待定", "魔改", "中国特供", "早年", "常用至强"}
+TAGS = {"", "核显", "老卡", "老卡·折算", "折算", "待定", "魔改", "中国特供", "早年", "常用至强", "专业卡"}
 AI_KINDS = {"数据中心", "工作站", "特供", "消费卡"}
 
 
@@ -32,8 +32,11 @@ def main():
             fails.append("gpu/%s: 3DMark 分必须为正（待定行除外）" % name)
         if not (2000 <= year <= 2026):
             fails.append("gpu/%s: 年份 %r 超范围" % (name, year))
-        if tdp <= 0:
-            fails.append("gpu/%s: 功耗必须为正" % name)
+        if tdp < 0:
+            fails.append("gpu/%s: 功耗不能为负" % name)
+        # 核显无独立功耗；独显 tdp=0 仅允许在备注说明源站缺失，或矿卡魔改（无官方功耗）
+        if tdp == 0 and "核显" not in name and "功耗" not in note and tag != "魔改":
+            fails.append("gpu/%s: 独显功耗为 0 需在备注说明（或标魔改）" % name)
         if bw < 0 or bw > 8192:
             fails.append("gpu/%s: 带宽 %r GB/s 不合常理" % (name, bw))
         if "核显" not in name and bw == 0:

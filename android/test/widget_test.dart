@@ -5,7 +5,7 @@ import 'package:hardware_compare/main.dart';
 
 void main() {
   test('数据条数与型号唯一', () {
-    expect(kGpu.length, greaterThanOrEqualTo(115));
+    expect(kGpu.length, greaterThanOrEqualTo(517)); // v3.9：显卡 119→517
     expect(kCpu.length, greaterThanOrEqualTo(120));
     expect(kAi.length, greaterThanOrEqualTo(20));
     expect(kGpu.map((e) => e.name).toSet().length, kGpu.length);
@@ -18,7 +18,15 @@ void main() {
         expect(h.score, 0);
         expect(h.note.contains('待定'), isTrue);
       }
-      expect(h.tdp, greaterThan(0));
+      if (h.tdp == 0) {
+        // 核显无独立功耗；独显仅在备注说明源站缺失或为矿卡魔改时允许 0
+        expect(
+            h.name.contains('核显') || h.note.contains('功耗') || h.tag == '魔改',
+            isTrue,
+            reason: '${h.name} tdp=0 需为核显、备注说明缺失或魔改卡');
+      } else {
+        expect(h.tdp, greaterThan(0));
+      }
       expect(h.year, inInclusiveRange(2000, 2026));
       expect(['NVIDIA', 'AMD', 'Intel', '华为'], contains(h.brand));
       if (!h.name.contains('核显')) {
@@ -43,6 +51,7 @@ void main() {
     expect(kGpu.where((e) => e.name.startsWith('RTX 5090D')).length, 2);
     expect(kGpu.where((e) => e.name == 'RTX 4090D').length, 1);
     expect(kGpu.where((e) => e.name.contains('魔改')).isNotEmpty, isTrue);
+    expect(kGpu.where((e) => e.tag == '专业卡').length, greaterThanOrEqualTo(100));
   });
 
   test('CPU 双榜口径：单核小于多核，且两榜排序不同', () {

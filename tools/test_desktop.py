@@ -23,8 +23,8 @@ def chk(cond, msg):
         fails.append(msg)
 
 
-chk(hc.VERSION == "3.8", "VERSION 应为 3.8，实际 %r" % hc.VERSION)
-chk(len(hc.GPU) == 119, "显卡应为 119 条，实际 %d" % len(hc.GPU))
+chk(hc.VERSION == "3.9", "VERSION 应为 3.9，实际 %r" % hc.VERSION)
+chk(len(hc.GPU) == 517, "显卡应为 517 条（v3.9 新增 398），实际 %d" % len(hc.GPU))
 chk(len(hc.CPU) == 313, "CPU 应为 313 条（v3.8 新增 188），实际 %d" % len(hc.CPU))
 chk(len(hc.SOURCES) == 12, "来源应为 12 条，实际 %d" % len(hc.SOURCES))
 chk(hc.TIERS["gpu"] == [0, 4000, 9000, 15000, 21000, 30000, 36000],
@@ -139,6 +139,47 @@ chk(any("bilibili.com" in s[1] for s in hc.SOURCES), "应新增哔哩哔哩来�
 names = [r[0] for r in hc.GPU]
 chk(len(names) == len(set(names)), "显卡型号有重名")
 chk(all(r[2] >= 0 for r in hc.GPU), "显卡分不许为负")
+
+# v3.9：显卡系统扩充（119→517，新增 398）。跑分同榜 TopCPU 2026-12-31 快照，规格以 6idc 详情为准
+_new = hc.GPU[119:]
+chk(len(_new) == 398, "新增应为 398 行，实际 %d" % len(_new))
+chk(all(r[2] > 0 for r in _new), "v3.9 新增行分数必须为正")
+chk(all(len(r) == 10 for r in _new), "新增行必须为 10 字段")
+_legal_tags = {"", "核显", "老卡", "老卡·折算", "折算", "待定", "魔改",
+               "中国特供", "早年", "常用至强", "专业卡"}
+chk({r[8] for r in hc.GPU} <= _legal_tags, "存在未登记标签：%r"
+    % ({r[8] for r in hc.GPU} - _legal_tags))
+chk(sum(1 for r in hc.GPU if r[8] == "专业卡") == 103,
+    "专业卡应为 103 张，实际 %d" % sum(1 for r in hc.GPU if r[8] == "专业卡"))
+for r in _new:
+    if r[8] == "核显":
+        chk(r[3] == 0 and r[4] == 0 and r[5] == 0, "新核显显存/带宽/功耗应为 0：%s" % r[0])
+_g = {r[0]: r for r in hc.GPU}
+def _chk_row(nm, want):
+    r = _g.get(nm)
+    chk(r is not None and tuple(r[2:7]) == want,
+        "%s 应为 (分,显存,带宽,TDP,年份)=%r，实际 %r" % (nm, want, None if r is None else tuple(r[2:7])))
+_chk_row("RTX PRO 6000 Blackwell", (42269, 96, 1792, 600, 2025))
+_chk_row("RTX PRO 5000 Blackwell 48G", (33196, 48, 1344, 300, 2025))
+_chk_row("RTX PRO 5000 Blackwell 24G 笔记本", (21481, 24, 896, 175, 2025))
+_chk_row("RTX PRO 4000 Blackwell 笔记本", (16236, 16, 896, 175, 2025))
+chk(_g["Quadro P5000"][4] == 288 and _g["Quadro P4000"][4] == 243,
+    "Quadro P5000/P4000 带宽应按 NVIDIA 官方 datasheet 更正为 288/243，实际 %d/%d"
+    % (_g["Quadro P5000"][4], _g["Quadro P4000"][4]))
+chk(_g["RX 6300"][6] == 2022 and _g["RX 6300"][4] == 128,
+    "RX 6300 年份应为 2022、带宽 128，实际 %d/%d" % (_g["RX 6300"][6], _g["RX 6300"][4]))
+chk(_g["FirePro M5100 笔记本"][1] == "笔记本", "FirePro M5100（移动 MXM）应归笔记本")
+chk(_g["RX 7700S 笔记本"][1] == "笔记本" and _g["RX 7700S 笔记本"][3] == 8,
+    "RX 7700S 移动版平台/显存错误")
+for _skip in ["RTX PRO 6000 Blackwell Max-Q 笔记本", "Quadro P4000 Max-Q 16G 笔记本"]:
+    chk(_skip not in _g, "串页/规格矛盾型号不应入库：%s" % _skip)
+chk(not any(n.startswith("RTX 1000 Ada") for n in _g), "RTX 1000 Ada 详情串页卡应跳过")
+for _m in ["P104 100 魔改", "P106 100 魔改", "P106 090 魔改"]:
+    chk(_m in _g and _g[_m][8] == "魔改", "矿卡魔改行缺失或标签错误：%s" % _m)
+chk(sum(1 for r in hc.GPU if r[0].startswith("RTX 5090D")) == 2, "5090D 开头行必须仍为 2（5090D / 5090D V2）")
+chk(sum(1 for r in hc.GPU if r[0] == "RTX 4090D") == 1, "RTX 4090D 必须仍为 1 行")
+chk(all(r[1] in ("台式", "笔记本", "数据中心") for r in hc.GPU), "存在非法平台值")
+chk(all(r[7] in ("NVIDIA", "AMD", "Intel", "华为") for r in hc.GPU), "存在非法品牌值")
 
 if fails:
     print("自检未通过（%d 项）：" % len(fails))

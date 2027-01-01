@@ -6,12 +6,12 @@
 
 | 要什么 | 直接点这里 |
 | --- | --- |
-| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.8-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.8/Hardware-Benchmark-Compare-v3.8-win64.exe) |
-| Android 安装包 | [Hardware-Benchmark-Compare-v3.8.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.8/Hardware-Benchmark-Compare-v3.8.apk) |
-| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.8-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.8/Hardware-Benchmark-Compare-v3.8-bundle.zip) |
+| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.9-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.9/Hardware-Benchmark-Compare-v3.9-win64.exe) |
+| Android 安装包 | [Hardware-Benchmark-Compare-v3.9.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.9/Hardware-Benchmark-Compare-v3.9.apk) |
+| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.9-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.9/Hardware-Benchmark-Compare-v3.9-bundle.zip) |
 | 只要源码 | 页面上方绿色 `代码` 按钮 → `下载 ZIP` |
 
-也可以在页面右侧 `Releases / 发行` 里点开 `v3.8`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
+也可以在页面右侧 `Releases / 发行` 里点开 `v3.9`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
 
 把**台式机显卡**和**笔记本显卡**、**台式 CPU** 和**移动 CPU**放在同一条跑分标尺上对比的小工具：桌面版（Windows / Python · Tkinter）和手机版（Android / Flutter）双端，数据同源。
 
@@ -32,6 +32,17 @@ AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 「数据来源」分区：每个站点拿了什么、口径差在哪、点名字直接打开——都在程序里：
 
 ![数据来源](screenshots/desktop_v37_src.png)
+
+## v3.9 改了什么
+
+**显卡型号从 119 款补到 517 款（新增 398 款），覆盖桌面 / 笔记本 / 核显 / 专业卡 / 矿卡魔改；旧 119 行的跑分与规格一个数都没改。**
+
+- **同榜同口径扩充**：新增 398 款的 3DMark Time Spy **显卡分（Graphics Score）**全部取自 TopCPU 同一张 627 款排行榜的 2026-12-31 快照（分数集合逐款核对，无一条估算 / 折算 / 统一系数）；显存 / 位宽 / 带宽 / 功耗 / 年份以 6idc 显卡榜 2027-01-01 快照的 370 个详情页为主，缺失或串页的用 NVIDIA / AMD / Intel 官方规格补正。
+- **补齐以前搜不到的卡**：NVIDIA RTX 50 / 40 / 30 / 20 / 10 系桌面与笔记本、AMD RX 9000 / 7000 / 6000 / 5000 系与 Radeon 核显、Intel Arc 独显与酷睿核显；另收 **103 张专业卡**（RTX PRO / Quadro / Tesla / Radeon Pro / FirePro，新增墨青色「专业卡」标签）、61 款核显、P104 / P106 三张矿卡魔改。笔记本移动卡与嵌入式模块统一归「笔记本」平台，名称保留「嵌入式」。
+- **规格纠错与留痕**：Quadro P5000 / P4000 带宽按 NVIDIA 官方 datasheet 更正为 288 / 243 GB/s；Blackwell 移动专业卡详情页串到桌面规格的，按 NVIDIA 官方移动值整组更正（PRO 5000 移动 24G / 896 GB/s、PRO 4000 移动 16G / 896 GB/s 等）；RX 6300 年份由源站误标的 2012 更正为 2022；3 个详情缺失或规格自相矛盾的型号（RTX PRO 6000 Blackwell Max-Q、Quadro P4000 Max-Q、RTX 1000 Ada 移动版）直接跳过、不硬录。
+- **功耗缺失如实显示「—」**：核显共享系统内存，无独立显存 / 带宽 / 功耗；19 张源站未公布功耗的老移动卡 / 矿卡 / 嵌入式卡，功耗列显示「—」并在备注说明，不再显示误导性的 0W；带宽缺失同样显示「—」。
+- **跨源差异只留备注、不强行统一**：如 RX 6750 GRE 12G 表内按规格主源 6idc 详情取值 432 GB/s / 250W，AMD 中国首发官方标称 384 GB/s / 230W（16Gbps），差异在 [docs/data.md](docs/data.md) 说明；Max-Q 与同芯片标准移动版作为不同型号分别收录。
+- 完整收录分布、跳过清单、带宽公式与逐条裁决见 [docs/data.md](docs/data.md)，逐条变更见 [CHANGELOG.md](CHANGELOG.md)。界面布局未变。
 
 ## v3.8 改了什么
 
@@ -143,25 +154,25 @@ AI 算力卡分区（BF16 密集算力 / 显存 / 带宽）：
 
 ## 功能
 
-- **五个分区**：显卡 GPU（119 款）｜CPU 单核榜（313 款）｜CPU 多核榜（同一份数据）｜AI 算力卡（24 款）｜数据来源（12 个站点）
+- **五个分区**：显卡 GPU（517 款）｜CPU 单核榜（313 款）｜CPU 多核榜（同一份数据）｜AI 算力卡（24 款）｜数据来源（12 个站点）
 - **同尺混排**：台式和笔记本不分页，同一个榜单里按本榜主分排序
 - **跑分口径**：显卡 = 3DMark Time Spy 显卡分；CPU 多核 = PassMark CPU Mark，CPU 单核 = PassMark Thread Rating（均取自天梯排行榜 rank.6idc.com，与 PassMark 官方同口径）；AI 卡用 BF16 密集算力 + 显存 + 带宽
 - **规格列**：显卡列显存（GB）/ 带宽（GB/s）/ 功耗（W）；CPU 列核心数 / 功耗（W）
 - **档位标签**：集显·偏低 / 入门 / 中低 / 中端 / 中高 / 高端 / 旗舰；三张榜各有自己的阈值（显卡 4000/9000/15000/21000/30000/36000，单核 1500/2300/3100/4000/4500/4800，多核 5000/10000/18000/30000/45000/60000）
-- **标签徽标**：`常用至强` `中国特供` `老卡` `老卡·折算` `魔改` `早年` `核显`
+- **标签徽标**：`常用至强` `中国特供` `老卡` `老卡·折算` `魔改` `早年` `核显` `专业卡`
 - **备注**：有 `⋯` 的行鼠标悬停可看补充说明（阉割点、共享显存、跨源排序冲突等）
 - **筛选与搜索**：平台（台式 / 笔记本）、厂商（NVIDIA / AMD / Intel / 华为，带品牌色点）、型号或标签关键词
 - **排序**：成绩高→低、低→高、年份新→旧、功耗低→高
 - **倍数对比**：点最多 4 行，以第一行为基准显示 `2.35×`
 - **零依赖**：桌面版只用 Python 标准库 tkinter；手机版只依赖 Flutter SDK 本身
 
-收录规模：**119 款显卡** + **313 款 CPU**（其中 31 款常用至强）+ **24 款 AI 算力卡** + **12 个数据来源**。
+收录规模：**517 款显卡** + **313 款 CPU**（其中 31 款常用至强）+ **24 款 AI 算力卡** + **12 个数据来源**。
 
 ## 分区与标签怎么分
 
 | 分区 | 包含什么 | 标签规则 |
 | --- | --- | --- |
-| 显卡 GPU | 全部 119 条，含 GTX 500 系以来老卡、核显、5090D 等特供卡、3080 20G 魔改 | `老卡`（DX11 时代）｜`老卡·折算`（Fermi / HD 6000 系无 DX12，按规格折算，不能与实测混比）｜`中国特供`｜`魔改`｜`核显` |
+| 显卡 GPU | 全部 517 条，含桌面 / 笔记本 / 核显 / 专业卡，老款 DX11 卡、5090D 等特供卡、3080 20G 与 P104/P106 矿卡魔改 | `老卡`（DX11 时代）｜`老卡·折算`（Fermi / HD 6000 系无 DX12，按规格折算，不能与实测混比）｜`中国特供`｜`魔改`｜`核显`｜`专业卡`（RTX PRO / Quadro / Tesla 等工作站与专业计算卡） |
 | CPU 单核榜 / 多核榜 | 同一份 313 条：消费级 + 31 款常用至强 + 55 条早年平台 | `常用至强`（二手市场常见）｜`早年`（2018 年及更早的平台） |
 | AI 算力卡 | 24 条，字段不同：类别 / BF16 算力 / 显存 / 带宽 | 类别：`数据中心`｜`工作站`｜`特供`｜`消费卡` |
 | 数据来源 | 12 条，写明每个站拿了什么数据、口径差在哪 | —— |
