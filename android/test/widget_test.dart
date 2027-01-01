@@ -96,6 +96,7 @@ void main() {
 
   testWidgets('界面能启动并切换分区', (tester) async {
     await tester.pumpWidget(const HwApp());
+    expect(find.text(kAppVersion), findsOneWidget); // 角标版本号不得停留在旧号
     expect(find.text('显卡'), findsOneWidget);
     expect(find.text('单核'), findsOneWidget);
     expect(find.text('多核'), findsOneWidget);

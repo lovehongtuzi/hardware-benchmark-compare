@@ -1,4 +1,4 @@
-// 硬件性能对照 · 手机版 v3.4
+// 硬件性能对照 · 手机版 v3.9.1
 // 台式与笔记本同尺对比。
 // 显卡：3DMark 跑分（Time Spy 显卡分）+ 显存 + 带宽 + 功耗。
 // CPU ：单核成绩（PassMark Thread Rating）+ 多核成绩（PassMark CPU Mark）+ 核心数 + 功耗，
@@ -10,6 +10,10 @@ import 'package:flutter/services.dart';
 
 const kBlue = Color(0xFF2F6FED);
 const kOrange = Color(0xFFE07B1A);
+
+// 右上角版本角标：发版时与 android/pubspec.yaml 的 version（versionName）保持一致；
+// 桌面端对应 desktop/hardware_compare.py 的 VERSION。
+const String kAppVersion = "v3.9.1";
 
 const Map<String, Color> kBrandColor = {
   "NVIDIA": Color(0xFF4D8C1F),
@@ -1141,7 +1145,7 @@ class _HomePageState extends State<HomePage> {
           Padding(
             padding: EdgeInsets.only(right: 14),
             child: Center(
-              child: Text("v3.1",
+              child: Text(kAppVersion,
                   style: TextStyle(fontSize: 12, color: Colors.black38)),
             ),
           ),
