@@ -23,7 +23,7 @@ def chk(cond, msg):
         fails.append(msg)
 
 
-chk(hc.VERSION == "3.9", "VERSION 应为 3.9，实际 %r" % hc.VERSION)
+chk(hc.VERSION == "3.9.2", "VERSION 应为 3.9.2，实际 %r" % hc.VERSION)
 chk(len(hc.GPU) == 517, "显卡应为 517 条（v3.9 新增 398），实际 %d" % len(hc.GPU))
 chk(len(hc.CPU) == 313, "CPU 应为 313 条（v3.8 新增 188），实际 %d" % len(hc.CPU))
 chk(len(hc.SOURCES) == 12, "来源应为 12 条，实际 %d" % len(hc.SOURCES))
@@ -45,6 +45,8 @@ chk(g.get("R9 290X") == 4283, "R9 290X 应为 4283，实际 %r" % g.get("R9 290X
 chk(g.get("GTX 780 Ti") == 3029, "GTX 780 Ti 应为 3029（ComputerBase），实际 %r" % g.get("GTX 780 Ti"))
 chk(g.get("GTX 1060 3G 笔记本") == 4052, "1060 3G 笔记本应为 4052，实际 %r" % g.get("GTX 1060 3G 笔记本"))
 chk(g.get("GTX 580") == 850, "GTX 580 应为 850，实际 %r" % g.get("GTX 580"))
+_sp = next((r for r in hc.GPU if r[0] == "RX 580 2048SP"), None)
+chk(_sp is not None and _sp[3] == 4, "RX 580 2048SP 显存应为 4G（TPU/微星官方，6idc 的16G为聚合错误），实际 %r" % (_sp[3] if _sp else None))
 chk(g.get("GTX 570") == 487, "GTX 570 应为 487，实际 %r" % g.get("GTX 570"))
 chk(g.get("GTX 950M") == 994, "GTX 950M 应为 994，实际 %r" % g.get("GTX 950M"))
 

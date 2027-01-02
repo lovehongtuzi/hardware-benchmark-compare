@@ -1,4 +1,4 @@
-// 硬件性能对照 · 手机版 v3.9.1
+// 硬件性能对照 · 手机版 v3.9.2
 // 台式与笔记本同尺对比。
 // 显卡：3DMark 跑分（Time Spy 显卡分）+ 显存 + 带宽 + 功耗。
 // CPU ：单核成绩（PassMark Thread Rating）+ 多核成绩（PassMark CPU Mark）+ 核心数 + 功耗，
@@ -13,7 +13,7 @@ const kOrange = Color(0xFFE07B1A);
 
 // 右上角版本角标：发版时与 android/pubspec.yaml 的 version（versionName）保持一致；
 // 桌面端对应 desktop/hardware_compare.py 的 VERSION。
-const String kAppVersion = "v3.9.1";
+const String kAppVersion = "v3.9.2";
 
 const Map<String, Color> kBrandColor = {
   "NVIDIA": Color(0xFF4D8C1F),
@@ -371,7 +371,7 @@ const List<Hw> kGpu = [
   Hw("RTX 2050 笔记本", "笔记本", 3904, 0, 0, 4, 94, 0, 45, 2021, "NVIDIA", "", "笔记本/移动版，功耗为最大TGP"),
   Hw("HD 5670", "台式", 3897, 0, 0, 2, 64, 0, 64, 2010, "AMD", "", "榜单样本显存1G，规格取公版2G"),
   Hw("GTX 1060 3G GP104", "台式", 3863, 0, 0, 3, 192, 0, 120, 2016, "NVIDIA", "", "带宽由位宽×显存速率计算"),
-  Hw("RX 580 2048SP", "台式", 3826, 0, 0, 16, 224, 0, 150, 2018, "AMD", "", "榜单样本显存4G，规格取公版16G"),
+  Hw("RX 580 2048SP", "台式", 3826, 0, 0, 4, 224, 0, 150, 2018, "AMD", "", "TopCPU榜单样本4GB；TechPowerUp/微星官方均为4GB GDDR5/256bit/224GB/s/150W；6idc标16GB系聚合错误(疑混魔改矿卡)不采"),
   Hw("Pro 580", "台式", 3791, 0, 0, 8, 217, 0, 185, 2017, "AMD", "专业卡", "专业图形卡"),
   Hw("核显 Arc 140T", "笔记本", 3790, 0, 0, 0, 0, 0, 0, 2025, "Intel", "核显", "核显共享系统内存，无独立显存/带宽/功耗；分数为3DMark Time Spy显卡分"),
   Hw("Pro WX 7100", "台式", 3781, 0, 0, 8, 224, 0, 130, 2016, "AMD", "专业卡", "专业图形卡"),
@@ -996,6 +996,87 @@ String tierOf(String kind, int score) {
 String fmtVram(double v) =>
     v == v.roundToDouble() ? v.toInt().toString() : v.toString();
 
+/// 搜索归一化：转小写、去掉空格与常见分隔符，让「5808G」「rx580」「580 8g」
+/// 都能命中型号名「RX 580 8G」；显存单位 GB 统一成 G。
+String normSearch(String s) => s
+    .toLowerCase()
+    .replaceAll(RegExp(r'[\s\-_/\\.,()（）\[\]【】]+'), '')
+    .replaceAll('gb', 'g');
+
+/// 显卡 / CPU 行的可搜索文本：型号、厂商、标签、备注、平台，以及显存 / 带宽 /
+/// 功耗 / 年份 / 核心等规格，方便直接按「8g」「256」「185w」「矿卡」检索。
+String hwSearchText(Hw h, bool isGpu) {
+  final parts = <String>[h.name, h.brand, h.tag, h.note, h.plat];
+  if (isGpu) {
+    parts.add(h.vram > 0 ? '${fmtVram(h.vram)}g' : '共享显存 核显');
+    parts.add('${h.bw} ${h.tdp}w ${h.year}');
+  } else {
+    parts.add('${h.cores}核 单核${h.st} 多核${h.mt} ${h.tdp}w ${h.year}');
+  }
+  return parts.join(' ');
+}
+
+/// 容量词（8g / 8gb / 1.5g）：数字部分是合理显存容量（≤512GB）时，必须与该行
+/// 显存精确相等，避免「8g」误匹配「48g」、「4g」误匹配「24g」；而「5808g」这类
+/// 型号+容量连写数字过大，不视为容量词，走下面的文本匹配。
+final RegExp _vramToken = RegExp(r'^(\d+(?:\.\d+)?)\s*gb?$');
+const double _kVramTokenMax = 512;
+
+String _vramTokenValue(String token) =>
+    '${fmtVram(double.parse(_vramToken.firstMatch(token.toLowerCase())!.group(1)!))}g';
+
+bool _isVramToken(String token) {
+  final m = _vramToken.firstMatch(token.toLowerCase());
+  if (m == null) return false;
+  return double.parse(m.group(1)!) <= _kVramTokenMax;
+}
+
+/// 多关键词 AND：按空格分词；容量词按显存精确匹配，其余词归一化后在文本中匹配。
+bool hwMatches(Hw h, String rawQuery, bool isGpu) {
+  final tokens = rawQuery
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((t) => t.isNotEmpty)
+      .toList();
+  if (tokens.isEmpty) return true;
+  final hay = normSearch(hwSearchText(h, isGpu));
+  final vramSet = <String>{
+    if (isGpu && h.vram > 0) '${fmtVram(h.vram)}g',
+  };
+  for (final t in tokens) {
+    if (_isVramToken(t)) {
+      if (!vramSet.contains(_vramTokenValue(t))) return false;
+    } else if (!hay.contains(normSearch(t))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+String aiSearchText(AiHw a) => [
+      a.name, a.kind, a.brand, a.note,
+      '${a.vram}g ${a.tflops}t ${a.bw} ${a.year}',
+    ].join(' ');
+
+bool aiMatches(AiHw a, String rawQuery) {
+  final tokens = rawQuery
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((t) => t.isNotEmpty)
+      .toList();
+  if (tokens.isEmpty) return true;
+  final hay = normSearch(aiSearchText(a));
+  final vramSet = <String>{if (a.vram > 0) '${a.vram}g'};
+  for (final t in tokens) {
+    if (_isVramToken(t)) {
+      if (!vramSet.contains(_vramTokenValue(t))) return false;
+    } else if (!hay.contains(normSearch(t))) {
+      return false;
+    }
+  }
+  return true;
+}
+
 class HwApp extends StatelessWidget {
   const HwApp({super.key});
   @override
@@ -1064,12 +1145,9 @@ class _HomePageState extends State<HomePage> {
   }
 
   List<AiHw> get aiRows {
-    final q = query.trim().toLowerCase();
     final out = kAi.where((e) {
       if (brand != "all" && e.brand != brand) return false;
-      if (q.isNotEmpty &&
-          !e.name.toLowerCase().contains(q) &&
-          !e.kind.contains(query.trim())) return false;
+      if (!aiMatches(e, query)) return false;
       return true;
     }).toList();
     out.sort((a, b) => sort == 1
@@ -1079,15 +1157,12 @@ class _HomePageState extends State<HomePage> {
   }
 
   List<Hw> get rows {
-    final q = query.trim().toLowerCase();
+    final isGpu = kind == "gpu";
     final out = data.where((e) {
       if (filter == "台式" && !e.desktop) return false;
       if (filter == "笔记本" && e.desktop) return false;
       if (brand != "all" && e.brand != brand) return false;
-      if (q.isNotEmpty &&
-          !e.name.toLowerCase().contains(q) &&
-          !e.brand.toLowerCase().contains(q) &&
-          !e.tag.contains(query.trim())) return false;
+      if (!hwMatches(e, query, isGpu)) return false;
       return true;
     }).toList();
     if (sort == 1) {
@@ -1185,8 +1260,8 @@ class _HomePageState extends State<HomePage> {
                             onChanged: (v) => setState(() => query = v),
                             decoration: InputDecoration(
                               hintText: isAi
-                                  ? "搜索型号或类别，如 H100 / 特供"
-                                  : "搜索型号、厂商或标签，如 5060 / 常用至强",
+                                  ? "搜索型号 / 类别 / 显存，如 H100 / 特供 / 96G"
+                                  : "搜索型号 / 显存 / 厂商 / 备注，如 RX580 8G / 矿卡",
                               hintStyle: const TextStyle(fontSize: 13),
                               isDense: true,
                               filled: true,

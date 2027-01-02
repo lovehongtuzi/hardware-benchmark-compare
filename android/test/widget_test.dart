@@ -1,4 +1,5 @@
 // 手机版冒烟测试 v3.0：数据完整性 + 单核/多核口径 + 档位阈值 + 界面可启动
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:hardware_compare/main.dart';
@@ -94,12 +95,43 @@ void main() {
     expect(tierOf('cpu_mt', 70128), '旗舰'); // R9-9950X3D
   });
 
-  testWidgets('界面能启动并切换分区', (tester) async {
+  test('搜索归一化：连写 / 无空格 / 显存 / 备注 / 多关键词', () {
+    final rx580 = kGpu.firstWhere((e) => e.name == 'RX 580 8G');
+    final sp = kGpu.firstWhere((e) => e.name == 'RX 580 2048SP');
+    expect(hwMatches(rx580, '5808g', true), isTrue);
+    expect(hwMatches(rx580, 'rx580', true), isTrue);
+    expect(hwMatches(rx580, '580 8g', true), isTrue);
+    expect(hwMatches(rx580, '8GB', true), isTrue);
+    expect(hwMatches(rx580, '矿卡', true), isTrue); // 命中备注
+    expect(hwMatches(rx580, '256', true), isTrue); // 命中带宽
+    expect(hwMatches(rx580, '185w', true), isTrue); // 命中功耗
+    expect(hwMatches(rx580, '2017', true), isTrue); // 命中年份
+    expect(hwMatches(rx580, '580 矿卡', true), isTrue); // 多关键词 AND
+    expect(hwMatches(rx580, '580 16g', true), isFalse);
+    expect(hwMatches(rx580, '不存在的型号xyz', true), isFalse);
+    expect(hwMatches(rx580, '', true), isTrue);
+    // RX 580 2048SP 已纠正为 4G
+    expect(sp.vram, 4.0);
+    expect(hwMatches(sp, '2048', true), isTrue);
+    expect(hwMatches(sp, '4g', true), isTrue);
+    expect(hwMatches(sp, '5808g', true), isFalse);
+    final h100 = kAi.firstWhere((e) => e.name.contains('H100'));
+    expect(aiMatches(h100, 'h100'), isTrue);
+    expect(aiMatches(h100, h100.kind), isTrue);
+  });
+
+  testWidgets('界面能启动、连写搜索并切换分区', (tester) async {
     await tester.pumpWidget(const HwApp());
     expect(find.text(kAppVersion), findsOneWidget); // 角标版本号不得停留在旧号
     expect(find.text('显卡'), findsOneWidget);
     expect(find.text('单核'), findsOneWidget);
     expect(find.text('多核'), findsOneWidget);
+    // v3.9.2：连写「5808g」也能搜到 RX 580 8G（旧版 0 结果）
+    await tester.enterText(find.byType(TextField), '5808g');
+    await tester.pumpAndSettle();
+    expect(find.text('RX 580 8G'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pumpAndSettle();
     await tester.tap(find.text('多核'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('来源'));

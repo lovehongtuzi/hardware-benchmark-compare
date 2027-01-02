@@ -55,7 +55,7 @@ from tkinter import ttk
 import tkinter.font as tkfont
 
 APP = "硬件性能对照表"
-VERSION = "3.9"
+VERSION = "3.9.2"
 
 BG = "#eef1f5"
 CARD = "#ffffff"
@@ -389,7 +389,7 @@ GPU = [
     ("RTX 2050 笔记本", "笔记本", 3904, 4, 94, 45, 2021, "NVIDIA", "", "笔记本/移动版，功耗为最大TGP"),
     ("HD 5670", "台式", 3897, 2, 64, 64, 2010, "AMD", "", "榜单样本显存1G，规格取公版2G"),
     ("GTX 1060 3G GP104", "台式", 3863, 3, 192, 120, 2016, "NVIDIA", "", "带宽由位宽×显存速率计算"),
-    ("RX 580 2048SP", "台式", 3826, 16, 224, 150, 2018, "AMD", "", "榜单样本显存4G，规格取公版16G"),
+    ("RX 580 2048SP", "台式", 3826, 4, 224, 150, 2018, "AMD", "", "TopCPU榜单样本4GB；TechPowerUp/微星官方均为4GB GDDR5/256bit/224GB/s/150W；6idc标16GB系聚合错误(疑混魔改矿卡)不采"),
     ("Pro 580", "台式", 3791, 8, 217, 185, 2017, "AMD", "专业卡", "专业图形卡"),
     ("核显 Arc 140T", "笔记本", 3790, 0, 0, 0, 2025, "Intel", "核显", "核显共享系统内存，无独立显存/带宽/功耗；分数为3DMark Time Spy显卡分"),
     ("Pro WX 7100", "台式", 3781, 8, 224, 130, 2016, "AMD", "专业卡", "专业图形卡"),
@@ -1071,7 +1071,7 @@ class App(tk.Tk):
         ent.bind("<KeyRelease>", lambda e: self.refresh())
         self.ent = ent
         self._ph = False
-        self._ph_text = "型号关键词，如 1060 / 9070 / E5"
+        self._ph_text = "型号/显存/厂商/备注，如 RX580 8G / 矿卡"
         self._ph_on()
         ent.bind("<FocusIn>", self._ph_off)
         ent.bind("<FocusOut>", lambda e: self._ph_on())
@@ -1178,8 +1178,8 @@ class App(tk.Tk):
             self.chip_holder.pack_forget()
         else:
             self.chip_holder.pack(side="left", before=self.sort_cb)
-        self._ph_text = ("型号或类别，如 H100 / 特供" if t == "ai"
-                         else "型号、厂商或标签，如 1060 / 常用至强")
+        self._ph_text = ("型号/类别/显存，如 H100 / 特供 / 96G" if t == "ai"
+                         else "型号/显存/厂商/备注，如 RX580 8G / 矿卡")
         if self._ph:
             self.var_q.set(self._ph_text)
         self.sub_lab.configure(text=SUBHEAD.get(t, SUBHEAD["gpu"]))
@@ -1271,15 +1271,52 @@ class App(tk.Tk):
             return []
         q = "" if getattr(self, "_ph", False) else self.var_q.get().strip().lower()
         mi = self.main_idx()
+
+        import re as _re
+        _vram_re = _re.compile(r"^(\d+(?:\.\d+)?)\s*gb?$")
+
+        def _norm(x):
+            return _re.sub(r"[\s\-_/\\.,()（）\[\]【】]+", "", str(x).lower()).replace("gb", "g")
+
+        def _vram_fmt(v):
+            return ("%g" % float(v)) + "g"
+
+        def _hit(vram, *parts):
+            # 多关键词 AND：容量词（8g/48g）按显存精确匹配，避免 8g 误中 48g；
+            # 其余词归一化后在型号/厂商/标签/备注/规格文本中匹配。
+            if not q:
+                return True
+            hay = _norm(" ".join(str(x) for x in parts))
+            vset = {_vram_fmt(vram)} if vram and float(vram) > 0 else set()
+            for t in q.split():
+                if not t:
+                    continue
+                m = _vram_re.match(t.lower())
+                if m and float(m.group(1)) <= 512:
+                    if _vram_fmt(m.group(1)) not in vset:
+                        return False
+                elif _norm(t) not in hay:
+                    return False
+            return True
+
         if self.is_ai():
             out = [r for r in AI
                    if (self.brand == "all" or r[6] == self.brand)
-                   and (not q or q in r[0].lower() or q in r[1] or q in r[7])]
-        else:
+                   and _hit(r[3], r[0], r[1], r[6], r[7], r[8],
+                            "%gg" % r[3], r[2], r[4], r[5])]
+        elif self.tab == "gpu":
             out = [r for r in self.data()
                    if (self.flt == "all" or r[1] == self.flt)
                    and (self.brand == "all" or r[7] == self.brand)
-                   and (not q or q in r[0].lower() or q in r[7].lower() or q in r[8])]
+                   and _hit(r[3], r[0], r[1], r[7], r[8], r[9],
+                            "%gg" % r[3], r[4], r[5], r[6])]
+        else:
+            # CPU（单核榜 / 多核榜同一份数据）：索引 4=核心 3=单核 2=多核
+            out = [r for r in self.data()
+                   if (self.flt == "all" or r[1] == self.flt)
+                   and (self.brand == "all" or r[7] == self.brand)
+                   and _hit(None, r[0], r[1], r[7], r[8], r[9],
+                            "%d核" % r[4], r[3], r[2], r[5], r[6])]
         if self.sort == "asc":
             out.sort(key=lambda r: r[mi])
         elif self.sort == "year":
