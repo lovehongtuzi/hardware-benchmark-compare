@@ -6,12 +6,12 @@
 
 | 要什么 | 直接点这里 |
 | --- | --- |
-| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.9-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.9/Hardware-Benchmark-Compare-v3.9-win64.exe) |
-| Android 安装包 | [Hardware-Benchmark-Compare-v3.9.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.9/Hardware-Benchmark-Compare-v3.9.apk) |
-| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.9-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.9/Hardware-Benchmark-Compare-v3.9-bundle.zip) |
+| Windows 桌面版（单文件，双击即开） | [Hardware-Benchmark-Compare-v3.9.3-win64.exe](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.9.3/Hardware-Benchmark-Compare-v3.9.3-win64.exe) |
+| Android 安装包 | [Hardware-Benchmark-Compare-v3.9.3.apk](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.9.3/Hardware-Benchmark-Compare-v3.9.3.apk) |
+| 两个都要（一个 ZIP） | [Hardware-Benchmark-Compare-v3.9.3-bundle.zip](https://github.com/lovehongtuzi/hardware-benchmark-compare/releases/download/v3.9.3/Hardware-Benchmark-Compare-v3.9.3-bundle.zip) |
 | 只要源码 | 页面上方绿色 `代码` 按钮 → `下载 ZIP` |
 
-也可以在页面右侧 `Releases / 发行` 里点开 `v3.9`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
+也可以在页面右侧 `Releases / 发行` 里点开 `v3.9.3`，底部 `Assets / 资产` 就是上面这几个文件（GitHub 会把中文文件名整段吞掉，所以资产名用英文，下载后重命名成中文不影响运行）。
 
 把**台式机显卡**和**笔记本显卡**、**台式 CPU** 和**移动 CPU**放在同一条跑分标尺上对比的小工具：桌面版（Windows / Python · Tkinter）和手机版（Android / Flutter）双端，数据同源。
 
