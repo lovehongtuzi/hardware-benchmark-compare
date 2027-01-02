@@ -23,8 +23,8 @@ def chk(cond, msg):
         fails.append(msg)
 
 
-chk(hc.VERSION == "3.9.2", "VERSION 应为 3.9.2，实际 %r" % hc.VERSION)
-chk(len(hc.GPU) == 517, "显卡应为 517 条（v3.9 新增 398），实际 %d" % len(hc.GPU))
+chk(hc.VERSION == "3.9.3", "VERSION 应为 3.9.3，实际 %r" % hc.VERSION)
+chk(len(hc.GPU) == 534, "显卡应为 534 条（v3.9.3 补录 17），实际 %d" % len(hc.GPU))
 chk(len(hc.CPU) == 313, "CPU 应为 313 条（v3.8 新增 188），实际 %d" % len(hc.CPU))
 chk(len(hc.SOURCES) == 12, "来源应为 12 条，实际 %d" % len(hc.SOURCES))
 chk(hc.TIERS["gpu"] == [0, 4000, 9000, 15000, 21000, 30000, 36000],
@@ -99,7 +99,10 @@ chk(grow["RTX 5070 笔记本"][3] == 8 and grow["RTX 5070 笔记本"][4] == 384,
 for nm in ["GTX 770", "GTX 760", "GTX 680", "GTX 670", "GTX 750 Ti"]:
     chk(grow[nm][3] == 2, "%s 公版显存应为 2GB，实际 %r" % (nm, grow[nm][3]))
 chk(grow["GTX 660 Ti"][3] == 2, "GTX 660 Ti 公版显存应为 2GB")
-chk(grow["GTX 960 4G"][3] == 4 and grow["GT 940MX GDDR5"][3] == 1, "960 4G / 940MX 1GB 规格应保留")
+chk(grow["GTX 960 4G"][3] == 4, "GTX 960 4G 规格应保留")
+chk(grow["GT 940MX 笔记本"][3] == 2 and grow["GT 940MX 笔记本"][4] == 14,
+    "940MX 榜单 579 分对应 DDR3 2G/14GB/s，应归位，实际 %r/%r"
+    % (grow["GT 940MX 笔记本"][3], grow["GT 940MX 笔记本"][4]))
 chk(g["RTX 3060 12G"] == 8754, "3060 12G 应为 8754（topcpu 12GB 条目）")
 
 # 补录行的相对顺序要符合常识，防止录错成总分/异测试
@@ -122,10 +125,14 @@ chk(hc.tier_of("gpu", 49846) == "旗舰", "5090 应为旗舰")
 chk(hc.tier_of("gpu", 7631) == "入门", "RTX 2060 应为入门")
 chk(hc.tier_of("gpu", 5058) == "入门", "GTX 980 Ti 应为入门")
 
-# 待定行：v3.6 起只剩 HD 6970（不支持 DX12，无法跑 Time Spy）
+# 待定行：HD 6970（不支持 DX12）+ v3.9.3 隔离的 7 张源站串分极端离群老卡
 pend = [r for r in hc.GPU if r[8] == "待定"]
-chk(len(pend) == 1, "待定行应为 1 条（HD 6970），实际 %d：%r" % (len(pend), [r[0] for r in pend]))
-chk(pend and pend[0][0] == "HD 6970", "唯一待定行应为 HD 6970，实际 %r" % (pend[0][0] if pend else None))
+_pend_names = {"HD 6970", "HD 4350", "HD 5570", "9500 GT", "HD 6850",
+               "HD 5670", "HD 7650M 笔记本", "GT 330M 笔记本"}
+chk(len(pend) == 8, "待定行应为 8 条（HD6970 + 7 张串分老卡），实际 %d：%r"
+    % (len(pend), [r[0] for r in pend]))
+chk({r[0] for r in pend} == _pend_names,
+    "待定行名单不符，差异：%r" % ({r[0] for r in pend} ^ _pend_names))
 chk(all(r[2] == 0 for r in pend), "待定行分数必须为 0")
 chk(all("待定" in r[9] for r in pend), "待定行备注必须写明理由")
 chk(all(r[2] > 0 for r in hc.GPU if r[8] != "待定"), "非待定行分数必须为正")
@@ -143,17 +150,22 @@ chk(len(names) == len(set(names)), "显卡型号有重名")
 chk(all(r[2] >= 0 for r in hc.GPU), "显卡分不许为负")
 
 # v3.9：显卡系统扩充（119→517，新增 398）。跑分同榜 TopCPU 2026-12-31 快照，规格以 6idc 详情为准
-_new = hc.GPU[119:]
-chk(len(_new) == 398, "新增应为 398 行，实际 %d" % len(_new))
-chk(all(r[2] > 0 for r in _new), "v3.9 新增行分数必须为正")
-chk(all(len(r) == 10 for r in _new), "新增行必须为 10 字段")
+_v39 = hc.GPU[119:517]
+chk(len(_v39) == 398, "v3.9 段应为 398 行，实际 %d" % len(_v39))
+chk(all(r[2] > 0 for r in _v39 if r[8] != "待定"), "v3.9 段非待定行分数必须为正")
+chk(all(len(r) == 10 for r in _v39), "v3.9 段必须为 10 字段")
+# v3.9.3：末尾补录 17 行（517→534），分数原样取自 TopCPU 榜单快照
+_v393 = hc.GPU[517:]
+chk(len(_v393) == 17, "v3.9.3 补录应为 17 行，实际 %d" % len(_v393))
+chk(all(r[2] > 0 for r in _v393), "v3.9.3 补录行分数必须为正")
+chk(all(len(r) == 10 for r in _v393), "v3.9.3 补录行必须为 10 字段")
 _legal_tags = {"", "核显", "老卡", "老卡·折算", "折算", "待定", "魔改",
                "中国特供", "早年", "常用至强", "专业卡"}
 chk({r[8] for r in hc.GPU} <= _legal_tags, "存在未登记标签：%r"
     % ({r[8] for r in hc.GPU} - _legal_tags))
 chk(sum(1 for r in hc.GPU if r[8] == "专业卡") == 103,
     "专业卡应为 103 张，实际 %d" % sum(1 for r in hc.GPU if r[8] == "专业卡"))
-for r in _new:
+for r in _v39:
     if r[8] == "核显":
         chk(r[3] == 0 and r[4] == 0 and r[5] == 0, "新核显显存/带宽/功耗应为 0：%s" % r[0])
 _g = {r[0]: r for r in hc.GPU}
@@ -182,6 +194,46 @@ chk(sum(1 for r in hc.GPU if r[0].startswith("RTX 5090D")) == 2, "5090D 开头�
 chk(sum(1 for r in hc.GPU if r[0] == "RTX 4090D") == 1, "RTX 4090D 必须仍为 1 行")
 chk(all(r[1] in ("台式", "笔记本", "数据中心") for r in hc.GPU), "存在非法平台值")
 chk(all(r[7] in ("NVIDIA", "AMD", "Intel", "华为") for r in hc.GPU), "存在非法品牌值")
+
+# ---- v3.9.3：带宽/容量规格纠错（厂商官方 + TechPowerUp 核验，分数不动） ----
+for _n, _bw in [("GTX 1080", 320), ("GTX 1080 Ti", 484), ("RX Vega 64", 484),
+                ("RX Vega 56", 410), ("R9 390", 384), ("GTX 1650", 128),
+                ("GTX 1650 笔记本", 192), ("RTX 3060 笔记本 130W", 336),
+                ("RTX 4060", 272), ("GT 1030", 48), ("RTX 3050 笔记本 95W", 192)]:
+    chk(_g[_n][4] == _bw, "%s 带宽应为 %d，实际 %r" % (_n, _bw, _g[_n][4]))
+chk(_g["HD 7750"][3] == 1 and _g["GT 640"][3] == 2, "HD 7750 应为 1G、GT 640 应为 2G")
+# 明确不改的反例（防止后续误改）：4090 笔记本 256bit/18Gbps=576 经 TPU 与 Notebookcheck 双源确认
+chk(_g["RTX 4090 笔记本"][4] == 576, "RTX 4090 笔记本带宽 576 经核验正确，不得改")
+
+# ---- v3.9.3：17 款补录行 (分数,显存,带宽,TDP,年份) 锁定，分数逐字来自榜单快照 ----
+for _n, _want in [
+    ("RX 570", (3851, 4, 224, 150, 2017)),
+    ("RX 470", (3679, 4, 211, 120, 2016)),
+    ("HD 7950", (1969, 3, 240, 200, 2012)),
+    ("R9 Nano", (4677, 4, 512, 175, 2015)),
+    ("Arc A350", (3239, 4, 124, 25, 2022)),
+    ("Xe DG1", (1484, 4, 68, 28, 2021)),
+    ("RX 560 XT", (3561, 4, 211, 150, 2019)),
+    ("RX 580 Mobile", (3553, 8, 256, 100, 2017)),
+    ("GTX 1080 笔记本", (7093, 8, 320, 150, 2016)),
+    ("RTX 2080 SUPER 笔记本", (10487, 8, 448, 150, 2020)),
+    ("RTX 2070 SUPER 笔记本", (8409, 8, 448, 115, 2020)),
+    ("Arc A550M", (5235, 8, 224, 80, 2022)),
+    ("Arc A350M", (2749, 4, 112, 35, 2022)),
+    ("RTX 3080 16G 笔记本", (11991, 16, 448, 150, 2021)),
+    ("MX450 30.5W 10Gbps", (2127, 2, 80, 30, 2020)),
+    ("MX450 30.5W 8Gbps", (1968, 2, 64, 30, 2020)),
+    ("MX450 25W", (1706, 2, 80, 25, 2020)),
+]:
+    _chk_row(_n, _want)
+
+# ---- v3.9.3：搜索归一化纯函数（单位 / 中文功耗 / 常规不回归） ----
+chk(hc.search_norm("256GB/s") == "256", "带宽 GB/s 应归一为 256，实际 %r" % hc.search_norm("256GB/s"))
+chk(hc.search_norm("256gbs") == "256", "gbs 应归一为 256，实际 %r" % hc.search_norm("256gbs"))
+chk(hc.search_norm("256gbps") == "256", "gbps 应归一为 256，实际 %r" % hc.search_norm("256gbps"))
+chk(hc.search_norm("256bit") == "256", "位宽 bit 应归一为 256，实际 %r" % hc.search_norm("256bit"))
+chk(hc.search_norm("185瓦") == "185w", "中文瓦应转为 w，实际 %r" % hc.search_norm("185瓦"))
+chk(hc.search_norm("RX 580 8G") == "rx5808g", "常规归一化不应回归，实际 %r" % hc.search_norm("RX 580 8G"))
 
 if fails:
     print("自检未通过（%d 项）：" % len(fails))

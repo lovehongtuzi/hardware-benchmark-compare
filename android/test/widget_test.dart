@@ -6,7 +6,7 @@ import 'package:hardware_compare/main.dart';
 
 void main() {
   test('数据条数与型号唯一', () {
-    expect(kGpu.length, greaterThanOrEqualTo(517)); // v3.9：显卡 119→517
+    expect(kGpu.length, greaterThanOrEqualTo(534)); // v3.9.3：517→534（补录 17）
     expect(kCpu.length, greaterThanOrEqualTo(120));
     expect(kAi.length, greaterThanOrEqualTo(20));
     expect(kGpu.map((e) => e.name).toSet().length, kGpu.length);
@@ -118,6 +118,25 @@ void main() {
     final h100 = kAi.firstWhere((e) => e.name.contains('H100'));
     expect(aiMatches(h100, 'h100'), isTrue);
     expect(aiMatches(h100, h100.kind), isTrue);
+    // v3.9.3：显卡分数 / 中文品牌 / 档位 / 带宽带单位 / 位宽 / 中文功耗
+    expect(hwMatches(rx580, '4347', true), isTrue); // 显卡分数可直接搜
+    expect(hwMatches(rx580, '超威', true), isTrue); // AMD 中文别名
+    expect(hwMatches(rx580, '256gb/s', true), isTrue); // 带宽带单位
+    expect(hwMatches(rx580, '256bit', true), isTrue); // 位宽单位
+    expect(hwMatches(rx580, '185瓦', true), isTrue); // 中文功耗
+    expect(hwMatches(rx580, '入门', true), isTrue); // RX580 8G=4347 入门档
+    final d5090 = kGpu.firstWhere((e) => e.name == 'RTX 5090D');
+    expect(hwMatches(d5090, '48052', true), isTrue);
+    expect(hwMatches(d5090, '英伟达', true), isTrue);
+    expect(hwMatches(d5090, '旗舰', true), isTrue);
+    expect(hwMatches(d5090, '英特尔', true), isFalse); // 品牌别名不得误挂
+    // CPU 产品线中文别名与多核分
+    final r9 = kCpu.firstWhere((e) => e.name == 'R9-9950X3D');
+    expect(hwMatches(r9, '锐龙', false), isTrue);
+    expect(hwMatches(r9, '70128', false), isTrue);
+    expect(hwMatches(r9, '酷睿', false), isFalse); // AMD 不挂酷睿
+    final i5 = kCpu.firstWhere((e) => e.name == 'i5-12400F');
+    expect(hwMatches(i5, '酷睿', false), isTrue);
   });
 
   testWidgets('界面能启动、连写搜索并切换分区', (tester) async {
