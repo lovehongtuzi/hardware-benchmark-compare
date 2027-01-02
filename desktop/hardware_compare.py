@@ -1346,7 +1346,7 @@ class App(tk.Tk):
                    if (self.flt == "all" or r[1] == self.flt)
                    and (self.brand == "all" or r[7] == self.brand)
                    and _hit(r[3], r[0], r[1], r[7], r[8], r[9],
-                            "%gg" % r[3], r[4], r[5], r[6], r[2],
+                            "%gg" % r[3], r[4], "%dw" % r[5], r[6], r[2],
                             BRAND_ALIAS.get(r[7], ""),
                             tier_of("gpu", r[2]))]
         else:
@@ -1355,7 +1355,8 @@ class App(tk.Tk):
                    if (self.flt == "all" or r[1] == self.flt)
                    and (self.brand == "all" or r[7] == self.brand)
                    and _hit(None, r[0], r[1], r[7], r[8], r[9],
-                            "%d核" % r[4], r[3], r[2], r[5], r[6],
+                            "%d核" % r[4], "单核%d" % r[3], "多核%d" % r[2],
+                            "%dw" % r[5], r[6],
                             BRAND_ALIAS.get(r[7], ""),
                             tier_of("cpu_st", r[3]), tier_of("cpu_mt", r[2]),
                             ("锐龙" if r[7] == "AMD"

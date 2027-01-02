@@ -235,6 +235,41 @@ chk(hc.search_norm("256bit") == "256", "位宽 bit 应归一为 256，实际 %r"
 chk(hc.search_norm("185瓦") == "185w", "中文瓦应转为 w，实际 %r" % hc.search_norm("185瓦"))
 chk(hc.search_norm("RX 580 8G") == "rx5808g", "常规归一化不应回归，实际 %r" % hc.search_norm("RX 580 8G"))
 
+# ---- v3.9.3：rows() 端到端搜索（不实例化 Tk，用 SimpleNamespace 充当 self） ----
+import types as _types
+
+
+def _fake_rows(tab, q):
+    f = _types.SimpleNamespace()
+    f._ph = False
+    f.tab = tab
+    f.brand = "all"
+    f.flt = "all"
+    f.sort = "score"
+    f.var_q = _types.SimpleNamespace(get=lambda: q)
+    f.is_src = lambda: False
+    f.is_ai = lambda: tab == "ai"
+    f.data = lambda: hc.GPU if tab == "gpu" else (hc.AI if tab == "ai" else hc.CPU)
+    f.main_idx = lambda: 3 if tab == "cpu_st" else 2
+    return hc.App.rows(f)
+
+
+def _names(tab, q):
+    return [r[0] for r in _fake_rows(tab, q)]
+
+
+chk(any(r[0] == "RX 580 8G" for r in _fake_rows("gpu", "185瓦")), "桌面搜 185瓦 应命中 RX 580 8G")
+chk(any(r[0] == "RX 580 8G" for r in _fake_rows("gpu", "185w")), "桌面搜 185w 应命中 RX 580 8G")
+chk(any(r[0] == "RX 580 8G" for r in _fake_rows("gpu", "256gb/s")), "桌面搜 256gb/s 应命中 RX 580 8G")
+chk(any(r[0] == "RTX 5090D" for r in _fake_rows("gpu", "48052")), "桌面搜显卡分 48052 应命中 RTX 5090D")
+chk(any(r[0] == "RTX 5090D" for r in _fake_rows("gpu", "旗舰")), "桌面搜档位 旗舰 应命中 RTX 5090D")
+_nv = _fake_rows("gpu", "英伟达")
+chk(bool(_nv) and all(r[7] == "NVIDIA" for r in _nv), "桌面搜 英伟达 应只命中 NVIDIA 行")
+chk(any(r[0] == "R9-9950X3D" for r in _fake_rows("cpu_st", "锐龙")), "桌面 CPU 搜 锐龙 应命中 9950X3D")
+chk(any(r[0] == "i5-12400F" for r in _fake_rows("cpu_st", "酷睿")), "桌面 CPU 搜 酷睿 应命中 i5-12400F")
+chk(any(r[0] == "R9-9950X3D" for r in _fake_rows("cpu_st", "170w")), "桌面 CPU 搜 170w 应命中 9950X3D")
+chk(all("48G" not in n for n in _names("gpu", "8g")), "桌面容量词 8g 不得误中 48G")
+
 if fails:
     print("自检未通过（%d 项）：" % len(fails))
     for f in fails:
